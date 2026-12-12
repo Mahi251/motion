@@ -1,0 +1,15 @@
+import {test} from 'vitest';
+import assert from 'node:assert/strict';
+import {initialState,transition,frame,samplePart,sampleCamera,chapterAt,clamp} from './core';
+import {scenes} from './prototype';
+const go=(s:ReturnType<typeof initialState>,p:number)=>transition(s,{type:'scroll',progress:p},scenes);
+test('reverse scrolling returns identical frames for both experiences',()=>{for(const experience of ['car','house'] as const){const initial=transition(initialState(),{type:'switch',experience},scenes);for(let i=0;i<=100;i++){const a=go(initial,i/100);const b=go(go(a,1),i/100);assert.deepEqual(frame(a,scenes),frame(b,scenes));}}});
+test('switching tabs preserves both independent positions',()=>{let s=go(initialState(),.42);s=transition(s,{type:'switch',experience:'house'},scenes);s=go(s,.79);s=transition(s,{type:'switch',experience:'car'},scenes);assert.equal(frame(s,scenes).progress,.42);s=transition(s,{type:'switch',experience:'house'},scenes);assert.equal(frame(s,scenes).progress,.79)});
+test('inspection freezes progress, closing does not jump',()=>{let s=go(initialState(),.4);const before=frame(s,scenes);s=transition(s,{type:'inspect',partId:'engine'},scenes);assert.equal(s.inspection?.partId,'engine');s=go(s,.99);assert.deepEqual(frame(s,scenes),before);s=transition(s,{type:'close'},scenes);assert.deepEqual(frame(s,scenes),before);assert.equal(frame(go(s,.5),scenes).progress,.5)});
+test('hidden and unknown parts cannot be inspected',()=>{const s=initialState();for(const partId of ['engine','missing'])assert.equal(transition(s,{type:'inspect',partId},scenes),s)});
+test('switching experience clears active popup without losing progress',()=>{let s=go(initialState(),.5);s=transition(s,{type:'inspect',partId:'engine'},scenes);s=transition(s,{type:'switch',experience:'house'},scenes);assert.equal(s.inspection,null);assert.equal(s.progress.car,.5)});
+test('all parts reach assembled transform; before start they are hidden',()=>{for(const scene of Object.values(scenes))for(const part of scene.parts){assert.deepEqual(samplePart(part,part.end).position,part.to);assert.equal(samplePart(part,part.end).assembled,true);if(part.start>0)assert.equal(samplePart(part,part.start-.001).visible,false)}});
+test('camera and chapter tracks cover normalized endpoints',()=>{for(const scene of Object.values(scenes)){assert.deepEqual(sampleCamera(scene.camera,0).position,scene.camera[0].position);assert.deepEqual(sampleCamera(scene.camera,1).position,scene.camera.at(-1)?.position);assert.equal(chapterAt(scene,1).end,1);for(let i=0;i<100;i++){const c=chapterAt(scene,i/100);assert.ok(c.start<=i/100&&c.end>i/100)}}});
+test('invalid progress is bounded',()=>{assert.equal(clamp(-.5),0);assert.equal(clamp(2),1);assert.equal(clamp(NaN),0)});
+test('door opening and roof reveal are also reversible',()=>{for(const [experience,id] of [['car','door-left'],['house','roof']] as const){const p=scenes[experience].parts.find(x=>x.id===id)!;const assembled=samplePart(p,.7);assert.notDeepEqual(samplePart(p,.86),assembled);assert.deepEqual(samplePart(p,.7),assembled)}});
+

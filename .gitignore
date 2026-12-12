@@ -4,3 +4,6 @@ dist/
 test-results/
 playwright-report/
 *.tsbuildinfo
+
+/motion-scroll-core.zip
+/motion-scroll-core/
