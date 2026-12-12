@@ -4,7 +4,7 @@
 
 The supplied core under src/timeline owns reversible transforms, stages, chapter selection and frozen inspection state. The Phase 3 camera sampler uses bounded Hermite interpolation with shared waypoint tangents. Both camera vectors interpolate within each axis interval. The authored car and house tracks continue to use the core contracts.
 
-The fixed native scroll source maps its exact physical offset to normalized progress. Travel is 15,600, 26,000 or 39,000 pixels. On tab or sensitivity change the physical offset is reconstructed from the saved normalized value. No wheel interception is needed for story input. A presentation playhead uses an exponential time step and converges exactly to the canonical endpoint. Reduced motion uses direct sampling.
+The fixed native scroll source maps its exact physical offset to normalized progress. Travel is the 26,000-pixel standard track scaled by a user-adjustable distance multiple from 0.2 to 3 in 0.05 steps (5,200 to 78,000 pixels), stored in localStorage. On a tab or distance change the physical offset is reconstructed from the saved normalized value. While only the distance changes, that normalized value is held exactly and is not re-derived from the rounded pixel offset, so repeated adjustment cannot drift the story position. The next real scroll makes the physical offset canonical again. No wheel interception is needed for story input. A presentation playhead uses an exponential time step and converges exactly to the canonical endpoint. Reduced motion uses direct sampling.
 
 ## Scene and inspection
 

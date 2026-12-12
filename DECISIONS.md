@@ -15,3 +15,4 @@
 | WebP via glTF-Transform after Blender | About 7 MB smaller with matching geometry. Blender’s own WebP export drops composited roughness maps. |
 | Hidden parallel compile and quiet-time prefetch | Mounting a study must not freeze the page. Programs compile against the composer’s offscreen target so they match the first real frame. |
 | Optional GTAO | Support additional interior contact detail with a High setting and reserve the direct renderer for Economy or automatic downgrade. |
+| Continuous scroll distance, 0.2×–3× | People read at different speeds. One slider spans the Phase 2 length to triple the standard track, presets keep one-tap choices, and holding normalized progress during rescaling keeps the story position exact. |

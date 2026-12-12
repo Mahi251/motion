@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Use a wheel, trackpad, touchscreen or the keyboard. The settings button offers three sensitivity ranges and three graphics modes. Use the numbered chapter links to move directly to a scene beat.
+Open http://localhost:5173. Use a wheel, trackpad, touchscreen or the keyboard. The settings button has a **Scroll distance** slider that sets how far you scroll to see the whole story: 0.2× (5,200 px) to 3× (78,000 px), with Brisk, Standard and Fine presets. Your place in the story is kept when you change it, and the browser remembers the choice. The same panel offers three graphics modes. Use the numbered chapter links to move directly to a scene beat.
 
 Click a component or use **Inspect** and the object picker. The frozen scene isolates the selected object in place. Drag the preview to orbit and use the mouse wheel, pinch or the zoom buttons. Escape or **Resume experience** returns to your original position.
 

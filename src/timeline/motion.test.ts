@@ -1,12 +1,23 @@
 import { expect, test } from 'vitest'
 import { sampleCamera } from './core'
-import { damp, sensitivity, travel } from './motion'
+import { damp, distanceRange, distanceScale, scrollDistance, sensitivity, travel } from './motion'
 import { stories } from './session'
 
 test('native sensitivity presets include five times the prior range', () => {
   expect(sensitivity.brisk.distance).toBeLessThan(travel)
   expect(sensitivity.standard.distance).toBe(5200 * 5)
   expect(sensitivity.fine.distance).toBeGreaterThan(travel)
+})
+
+test('scroll distance is adjustable from the Phase 2 length to three times the standard track', () => {
+  expect(scrollDistance(distanceRange.min)).toBe(5200)
+  expect(scrollDistance(1)).toBe(travel)
+  expect(scrollDistance(distanceRange.max)).toBe(78_000)
+  expect(distanceScale(.01)).toBe(distanceRange.min)
+  expect(distanceScale(9)).toBe(distanceRange.max)
+  expect(distanceScale(1.234)).toBe(1.25)
+  expect(distanceScale(Number.NaN)).toBe(1)
+  for (const preset of Object.values(sensitivity)) expect(scrollDistance(preset.distance / travel)).toBe(preset.distance)
 })
 
 test('damping agrees across frame cadences and converges after changing direction', () => {

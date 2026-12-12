@@ -19,6 +19,7 @@
 - **Adaptive quality** now needs two consecutive slow windows and ignores isolated stalls, so asset parsing no longer forces Economy.
 - **Stair climb** looks up toward the landing instead of into the slab edge.
 - **Licensing.** Third-party software notices ship with the site, and the redistribution terms of every asset are recorded.
+- **Scroll distance adjustment.** The settings panel replaces the three-step sensitivity menu with a continuous slider (0.2× to 3× of the 26,000 px track) plus Brisk, Standard and Fine presets. Progress is held exactly while rescaling and the choice persists between visits. Added after Phase 3 without changing scenes or camera paths.
 
 ## Next priorities
 

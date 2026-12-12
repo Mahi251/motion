@@ -4,9 +4,9 @@ import { World } from './World'
 import { samplePart } from './timeline/core'
 import type { Experience } from './timeline/core'
 import { currentChapter, replaceInspection, send, stories, useStory } from './timeline/session'
-import { sensitivity } from './timeline/motion'
-import type { Quality, Sensitivity } from './timeline/motion'
-import { adjustOrbit, resetOrbit, useView } from './timeline/view'
+import { distanceRange, scrollDistance, sensitivity, travel as standardTravel } from './timeline/motion'
+import type { Quality } from './timeline/motion'
+import { adjustOrbit, resetOrbit, setDistance, useView } from './timeline/view'
 
 const modes = ['car', 'house'] as const
 
@@ -16,13 +16,15 @@ export default function App() {
   const dialog = useRef<HTMLDialogElement>(null)
   const inspectionOpener = useRef<HTMLElement | null>(null)
   const frozenOffset = useRef<number | null>(null)
+  // Progress held exactly while only the scroll distance changes, so repeated rescaling never rounds it away.
+  const rescaled = useRef<number | null>(null)
   const gestures = useRef(new Map<number, { x: number; y: number }>())
   const active = useStory(state => state.active)
   const progress = useStory(state => state.progress[active])
   const inspection = useStory(state => state.inspection)
-  const speed = useView(state => state.sensitivity)
+  const distance = useView(state => state.distance)
   const quality = useView(state => state.quality)
-  const travel = sensitivity[speed].distance
+  const travel = scrollDistance(distance)
   const story = stories[active]
   const chapter = currentChapter()
   const chapterIndex = story.chapters.indexOf(chapter)
@@ -38,6 +40,10 @@ export default function App() {
     if (useStory.getState().inspection) {
       if (frozenOffset.current !== null && view.scrollTop !== frozenOffset.current) view.scrollTop = frozenOffset.current
       return
+    }
+    if (rescaled.current !== null) {
+      if (view.scrollTop === Math.round(rescaled.current * travel)) return
+      rescaled.current = null
     }
     const normalized = view.scrollTop / travel
     if (normalized !== useStory.getState().progress[useStory.getState().active]) {
@@ -56,7 +62,9 @@ export default function App() {
     const view = viewport.current
     if (!view) return
     const state = useStory.getState()
-    view.scrollTop = Math.round(state.progress[state.active] * travel)
+    const held = rescaled.current ?? state.progress[state.active]
+    view.scrollTop = Math.round(held * travel)
+    rescaled.current = held
     syncOffset()
   }, [travel, syncOffset])
 
@@ -96,6 +104,7 @@ export default function App() {
     const view = viewport.current
     if (!view || useStory.getState().active === experience || useStory.getState().inspection) return
     syncOffset()
+    rescaled.current = null
     send({ type: 'switch', experience })
     view.scrollTop = Math.round(useStory.getState().progress[experience] * travel)
     syncOffset()
@@ -158,9 +167,20 @@ export default function App() {
           <details className="view-settings">
             <summary aria-label="Experience settings" title="Experience settings"><Settings2 size={16} strokeWidth={1.6} /></summary>
             <div className="settings-panel">
-              <label>Scroll sensitivity<select value={speed} onChange={event => useView.setState({ sensitivity: event.target.value as Sensitivity })}>
-                {Object.entries(sensitivity).map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}
-              </select></label>
+              <div className="distance-setting">
+                <label htmlFor="scroll-distance">Scroll distance<output htmlFor="scroll-distance" className="mono">
+                  {distance.toFixed(2)}× · {travel.toLocaleString('en')} px</output></label>
+                <input id="scroll-distance" type="range" min={distanceRange.min} max={distanceRange.max} step={distanceRange.step}
+                  value={distance} onChange={event => setDistance(Number(event.target.value))}
+                  aria-valuetext={distance.toFixed(2) + ' times, ' + travel + ' pixels of scrolling'} />
+                <div className="distance-scale mono" aria-hidden="true"><span>Shorter</span><span>Longer</span></div>
+                <div className="distance-presets" role="group" aria-label="Scroll distance presets">
+                  {Object.entries(sensitivity).map(([key, option]) => {
+                    const scale = option.distance / standardTravel
+                    return <button key={key} type="button" aria-pressed={distance === scale} onClick={() => setDistance(scale)}>{option.label}</button>
+                  })}
+                </div>
+              </div>
               <label>Graphics<select value={quality} onChange={event => useView.setState({ quality: event.target.value as Quality })}>
                 <option value="auto">Adaptive</option><option value="economy">Economy</option><option value="high">High</option>
               </select></label>

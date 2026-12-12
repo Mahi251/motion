@@ -191,11 +191,21 @@ h1 { font-size: clamp(48px, 6.55vw, 110px); font-weight: 832; letter-spacing: -.
 .view-settings summary::-webkit-details-marker { display: none; }
 .view-settings[open] summary, .view-settings summary:hover { border-color: #efd2a0b0; }
 .view-settings summary:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
-.settings-panel { position: absolute; top: calc(100% + 8px); right: 0; width: min(210px, 70vw);
+.settings-panel { position: absolute; top: calc(100% + 8px); right: 0; width: min(238px, 78vw);
   border: 1px solid var(--line); background: #141b1af7; padding: 12px; box-shadow: 0 8px 27px #03070680; }
 .settings-panel label { display: grid; gap: 6px; color: #e4dace; font-size: 11px; }
 .settings-panel label + label { margin-top: 13px; }
 .settings-panel select { border: 1px solid var(--line); padding: 5px 7px; background: #232d2b; font-size: 12px; }
+.distance-setting { display: grid; gap: 6px; margin-bottom: 13px; }
+.distance-setting label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.distance-setting output { color: var(--green); font-size: 10px; white-space: nowrap; }
+.distance-setting input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: #efd2a0; cursor: pointer; touch-action: pan-x; }
+.distance-setting input[type="range"]:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.distance-scale { display: flex; justify-content: space-between; color: #a59d92; font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
+.distance-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 2px; }
+.distance-presets button { min-height: 26px; border: 1px solid var(--line); background: #232d2b; color: #e4dace; font-size: 10px; cursor: pointer; }
+.distance-presets button[aria-pressed="true"] { border-color: #efd2a0b0; color: #efd2a0; background: #3a3426; }
+.distance-presets button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .asset-credit { display: inline-block; color: var(--green); font-size: 10px; margin-top: 12px; text-underline-offset: 2px; }
 [data-interior="true"] .story-panel { inset: auto auto 15% var(--gutter); max-width: 236px; }
 [data-interior="true"] .study-type { margin-bottom: 8px; }

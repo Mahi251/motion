@@ -2,13 +2,13 @@
 
 Use `npm test` and `npm run test:e2e`. The Playwright configuration uses Chromium and local SwiftShader (set `PLAYWRIGHT_BROWSERS_PATH=.motion-tools/browsers` to use the cached headless shell). Manual captures and recordings use a hardware-capable local Chromium through `MOTION_CHROMIUM`.
 
-The regression suite verifies the supplied core, authored tracks, continuous camera tangents, frame-rate-independent damping, sensitivity ranges, independent tab positions, object focus and return, complete part picker coverage, fallback without WebGL, and shadow redraws that happen only when assemblies move. Camera checks cover the house door and stair openings and the measured cockpit clearance envelope. Mobile browser testing uses touch emulation.
+The regression suite verifies the supplied core, authored tracks, continuous camera tangents, frame-rate-independent damping, the scroll distance range, exact progress retention across repeated distance changes and its persistence across reloads, independent tab positions, object focus and return, complete part picker coverage, fallback without WebGL, and shadow redraws that happen only when assemblies move. Camera checks cover the house door and stair openings and the measured cockpit clearance envelope. Mobile browser testing uses touch emulation.
 
 Run `npm run capture` to regenerate desktop and emulated phone screenshots, frame pacing, load timing, transferred bytes and an asset size inventory in artifacts/phase-3/performance.json. Run `npm run record` for full forward and reverse routes and outside inspection in each study. These tools use a running local server (`MOTION_URL`).
 
 ## Phase 3 results — 12 December 2026
 
-Unit tests: 16 passed. Playwright: 7 passed in SwiftShader Chromium, including desktop, phone and no-WebGL runs. Production build passes `tsc -b`.
+Unit tests: 17 passed. Playwright: 7 passed in SwiftShader Chromium, including desktop, phone and no-WebGL runs. Production build passes `tsc -b`.
 
 Measured on the production build in Chromium 159 on an Intel integrated GPU (ANGLE D3D11), scrolling for 2.45 s between 15 % and 57 %:
 
