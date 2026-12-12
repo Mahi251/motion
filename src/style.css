@@ -201,6 +201,8 @@ h2 { font-size: clamp(43px, 6.3vw, 112px); font-weight: 870; font-stretch: 102%;
 @media (max-width: 355px) {
   .header { padding-inline: 14px; }
   .header nav { gap: 9px; }
+  .header nav a[href="#intro"] { display: none; }
+  .hero h1 { font-size: clamp(43px, 14vw, 51px); }
   .desktop-break { display: none; }
   .drag-hint { font-size: 8px; }
 }

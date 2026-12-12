@@ -8,3 +8,4 @@
 | Meshopt plus WebP | Retain named nodes and reduce transfer. Blender normalizes assets and glTF Transform produces the runtime bundle. |
 | Rapier as a future module | The compatible version is pinned for the simulation roadmap. Phase 2 has no physical vehicle world, vehicle dynamics data, or claims of engineering fidelity. |
 | User-initiated sound | A short Web Audio cue establishes tone while the site opens in silence. |
+| Asset CLI dependency | The lockfile overrides Caporal's glob to 14.0.9. The model rebuild, validation and npm audit were rerun with that tree. |

@@ -41,6 +41,7 @@ test('real controls change the rendered showroom and photo mode downloads a PNG'
   await expect(page.getByRole('button', { name: 'Lights' })).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('button', { name: 'Dusk', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Dusk', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(canvas).toHaveAttribute('data-environment', 'dusk')
   await page.getByRole('button', { name: 'Rear', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Rear', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('combobox', { name: 'Graphics quality' }).selectOption('low')
@@ -65,6 +66,10 @@ test('real controls change the rendered showroom and photo mode downloads a PNG'
   expect(download.suggestedFilename()).toBe('motion-showroom.png')
   const png = await readFile(await download.path())
   expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+  const photoViewport = await canvas.boundingBox()
+  if (!photoViewport) throw new Error('No photo viewport bounds')
+  expect(png.readUInt32BE(16)).toBe(Math.floor(photoViewport.width))
+  expect(png.readUInt32BE(20)).toBe(Math.floor(photoViewport.height))
   expect(png.length).toBeGreaterThan(20_000)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Open photo mode' })).toBeFocused()
@@ -82,6 +87,8 @@ test('a phone layout keeps the renderer and finishes available', async ({ browse
     await expect(page.getByRole('heading', { name: 'Make it yours.' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Glacier blue' })).toBeEnabled()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    await page.setViewportSize({ width: 320, height: 720 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   } finally {
     await page.close()
   }

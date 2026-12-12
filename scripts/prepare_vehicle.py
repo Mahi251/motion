@@ -17,6 +17,11 @@ def remove_concept_marks():
             continue
         for node in list(material.node_tree.nodes):
             if node.type == "TEX_IMAGE" and node.image in marked:
+                for socket in node.outputs:
+                    for link in socket.links:
+                        if link.to_node.type == "BSDF_PRINCIPLED" and link.to_socket.name == "Emission Color":
+                            link.to_socket.default_value = (0, 0, 0, 1)
+                            link.to_node.inputs["Emission Strength"].default_value = 0
                 material.node_tree.nodes.remove(node)
     for image in marked:
         bpy.data.images.remove(image, do_unlink=True)

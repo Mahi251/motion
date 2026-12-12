@@ -6,6 +6,7 @@ import { RepeatWrapping, SRGBColorSpace } from 'three'
 import type { WebGLRenderer } from 'three'
 import { ShowroomCamera } from './ShowroomCamera'
 import { environments, paints, preferredDpr, useShowroom } from './showroom'
+import type { EnvironmentId } from './showroom'
 import { concept, prepareVehicle } from './vehicle'
 
 type SceneStatus = 'ready' | 'unavailable'
@@ -83,22 +84,34 @@ function Floor() {
   )
 }
 
+function lightingIntensity(environment: EnvironmentId) {
+  if (environment === 'night') return .32
+  return environment === 'dusk' ? .82 : .95
+}
+
+function Reflections({ environment }: { environment: EnvironmentId }) {
+  const map = useEnvironment({ files: asset(environments[environment].file) })
+  const canvas = useThree((state) => state.gl.domElement)
+  useEffect(() => {
+    canvas.dataset.environment = environment
+    return () => { delete canvas.dataset.environment }
+  }, [canvas, environment])
+  return <Environment map={map} environmentIntensity={lightingIntensity(environment)} environmentRotation={[0, 1.4, 0]} />
+}
+
 function Lighting() {
   const environment = useShowroom((state) => state.environment)
-  const studio = useEnvironment({ files: asset(environments.studio.file) })
   const preset = environments[environment]
-  const intensity = environment === 'night' ? .32 : environment === 'dusk' ? .82 : .95
-  const environmentRotation: [number, number, number] = [0, 1.4, 0]
-  const studioLighting = <Environment map={studio} environmentIntensity={intensity} environmentRotation={environmentRotation} />
+  const intensity = lightingIntensity(environment)
   return (
     <>
       <color attach="background" args={[preset.background]} />
       <fog attach="fog" args={[preset.background, 6, 27]} />
       {environment === 'dusk' ? (
-        <Suspense fallback={studioLighting}>
-          <Environment files={asset(preset.file)} environmentIntensity={intensity} environmentRotation={environmentRotation} />
+        <Suspense fallback={<Reflections environment="studio" />}>
+          <Reflections environment="dusk" />
         </Suspense>
-      ) : studioLighting}
+      ) : <Reflections environment={environment} />}
       <hemisphereLight color="#c3cde2" groundColor="#4b3832" intensity={intensity * .55} />
       <directionalLight position={[3, 6, 4]} color={preset.light} intensity={intensity * 2.4} />
       <directionalLight position={[-5, 2, -3]} color={environment === 'studio' ? '#e6bd9c' : preset.light} intensity={1.45} />
@@ -133,8 +146,11 @@ function RendererEffects({ capture, onStatus, onSlow, measure }: {
     }
   }, [gl, onStatus])
 
-  useFrame(({ scene, camera }, delta) => {
+  useFrame(({ scene, camera, size }, delta) => {
     if (capture !== lastCapture.current) {
+      // Entering photo mode expands the viewport before R3F measures it.
+      const viewport = gl.domElement.parentElement?.getBoundingClientRect()
+      if (viewport && (Math.abs(viewport.width - size.width) > 1 || Math.abs(viewport.height - size.height) > 1)) return
       lastCapture.current = capture
       gl.render(scene, camera)
       gl.domElement.toBlob((blob) => {
@@ -148,9 +164,9 @@ function RendererEffects({ capture, onStatus, onSlow, measure }: {
       }, 'image/png')
     }
 
-    if (!measure || delta > .2 || delta <= 0) return
+    if (!measure || delta <= 0) return
     const sample = samples.current
-    sample.elapsed += delta
+    sample.elapsed += Math.min(delta, .25)
     sample.frames++
     if (sample.elapsed < 1.3) return
     sample.slow = sample.frames / sample.elapsed < 42 ? sample.slow + 1 : 0
