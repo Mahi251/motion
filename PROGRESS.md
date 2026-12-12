@@ -29,4 +29,6 @@
 
 ## Deployment status
 
-The GitHub Pages workflow, base-path handling, base-relative tests and a live-site verifier are in place and pass against a local `/motion/` build. The public repository has not been created yet because this environment had no authorized GitHub session. The README lists the one-time activation steps.
+Live at https://mahi251.github.io/motion/ from the public repository https://github.com/Mahi251/motion (master plus both archive branches). Every push to `master` tests, builds and deploys through GitHub Actions. The `github-pages` environment initially allowed only `main`, so `master` was added as a deployment branch. The live site passes the verifier and the full Playwright suite on desktop and phone.
+
+Known framing limitation: the final "terrace glazing" shot shows the mullions and railing on desktop, but a portrait phone crops them, leaving mostly sky. It is the authored Phase 3 ending and was left unchanged.

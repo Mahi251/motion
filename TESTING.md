@@ -30,3 +30,7 @@ The cockpit route was probed against every visible triangle with the driver’s 
 ## Deployment build
 
 `VITE_BASE=/motion/` reproduces the GitHub Pages project path. That build, served at http://127.0.0.1:4180/motion/, passed all 7 Playwright tests and `node scripts/verify-site.mjs` on desktop and phone viewports, with no failed requests, HTTP errors or page errors. Run the same script against the live URL after each deployment.
+
+## Live site — 12 December 2026
+
+https://mahi251.github.io/motion/ deployed from `master` by the Pages workflow (build, unit tests and deploy all green). `scripts/verify-site.mjs` passed on desktop (1440 × 900) and phone (390 × 844) with 15 asset requests each, no failed requests, HTTP errors or page errors. The car reached its exact end frame, the house loaded, the upper bedroom inspected from outside restored the camera exactly, and the upper rooms were reached. All 7 Playwright tests also passed against the live URL (`MOTION_TEST_URL`). First frame took 9.4 s on a cold CDN cache in SwiftShader and 3.6 s once cached. Captures are in artifacts/deployment/.

@@ -2,7 +2,7 @@
 
 MOTION is a scroll-driven 3D study of construction and interiors. **Automotive** separates and reassembles Apex Concept before entering its cockpit. **Architecture** assembles Frame House, enters the living floor and follows the stairs to the upper rooms.
 
-**Live site:** https://mahi251.github.io/motion/ goes live once the repository is published and GitHub Pages is enabled (see [Deployment](#deployment)).
+**Live site:** https://mahi251.github.io/motion/ · Source: https://github.com/Mahi251/motion
 
 ```sh
 npm ci
@@ -27,15 +27,11 @@ The capture and recording commands use a running local server. MOTION_URL sets a
 
 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) runs the unit tests and builds and publishes `dist` to GitHub Pages on every push to `master` or `main`. The base path comes from `actions/configure-pages`, so the site works at `/<repository>/`. Locally, `VITE_BASE=/motion/ npm run build` produces the same build (in Git Bash, prefix `MSYS_NO_PATHCONV=1`). The site uses only static hosting and needs no paid service.
 
-One-time activation with the GitHub CLI:
+The site deploys automatically: push to `master` and the workflow tests, builds and publishes it in about a minute. Follow a run with `gh run watch`, then check the live site:
 
 ```sh
-gh auth login --web --scopes "repo,workflow"
-gh repo create motion --public --source . --remote origin
-gh api -X POST repos/{owner}/motion/pages -f build_type=workflow
-git push -u origin master archive/dual-experience archive/automotive-showroom
-gh run watch
-node scripts/verify-site.mjs https://<your-user>.github.io/motion/
+PLAYWRIGHT_BROWSERS_PATH=.motion-tools/browsers node scripts/verify-site.mjs https://mahi251.github.io/motion/
+MOTION_TEST_URL=https://mahi251.github.io/motion/ npx playwright test
 ```
 
-Enable Pages before the first push so the first workflow run can deploy. With GitHub Desktop instead, publish the repository with **Keep this code private** cleared, then choose **Settings → Pages → Source: GitHub Actions** and re-run the workflow. `scripts/verify-site.mjs` checks the live site on desktop and phone viewports. It fails on any failed request, HTTP error or page error, and checks both experiences and an outside bedroom inspection.
+Pages uses **Source: GitHub Actions**. The `github-pages` environment allows deployments from `master` and `main`; add any other branch under **Settings → Environments → github-pages** before deploying from it. `scripts/verify-site.mjs` checks the live site on desktop and phone viewports. It fails on any failed request, HTTP error or page error, and checks both experiences and an outside bedroom inspection.
