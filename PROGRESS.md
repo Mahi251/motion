@@ -1,17 +1,14 @@
 # Progress
 
-## Phases 0–2
+1. Preserved the previous cinematic showroom on archive/automotive-showroom at 4fdaf86.
+2. Read and integrated the supplied motion-scroll-core and ported all nine original tests.
+3. Built Frame House and authored the assembled preview, structural separation, construction, ground-floor entry, stairwell and upper rooms.
+4. Built Apex Concept and authored component separation, reassembly, exterior orbit, door opening and cockpit entry.
+5. Connected mesh raycasts, projected shortcuts and keyboard object selection to the frozen inspection dialog.
+6. Adjusted part separation, floor and material lighting, camera framing, and stair orientation using actual browser screenshots.
 
-- Audited Windows, Node, npm, and both host graphics adapters. Installed portable Blender into the ignored project tooling directory. Used Blender's bundled Python.
-- Evaluated licensed stand-in models and packaged the neutralized Car Concept. Sourced licensed studio and dusk HDRIs and concrete maps.
-- Implemented the cinematic opener, responsive showroom, adaptive WebGL rendering, scroll and inspection cameras, paint, lighting, environment presets, sound cue, and photo export.
-- Inspected browser screenshots and adjusted live camera distance, paint and floor presentation, touch instructions, and decal treatment. Test and performance evidence lives in [TESTING.md](TESTING.md).
+## Next priorities
 
-## Prioritized remaining work
-
-1. **Match the whole experience to a single vehicle.** Commission or model a brand-neutral car for both hero art and the live showroom. Attach stable component IDs and make dedicated cockpit and mechanical LODs.
-2. **Broaden device coverage.** Measure sustained frame pacing and GPU memory on physical iOS and Android devices. Check Safari and Firefox, reduced motion, touch gestures, keyboard use, and WebGL context restoration.
-3. **Build inspection layers.** Add cockpit and dashboard views, then reversible exploded, X-ray, and blueprint modes.
-4. **Create a drive prototype.** Use Rapier, a fixed-step test track, documented stepping and units, and synthetic engine audio. Show input-driven telemetry and label assumptions and approximations.
-5. **Develop weather and airflow studies.** Make lighting and weather transitions reusable. Keep illustrative airflow separate from any later validated calculations.
-6. **Explore spatial input and assistance.** Add gesture/head tracking, AR/VR, and a vehicle assistant after validating permissions, supported hardware, and trusted data sources.
+1. Validate touch and GPU performance on physical iOS and Android devices, then check Safari and Firefox.
+2. Add more granular semantic part IDs and an asset pipeline for artist-authored meshes that preserve the same pivots and inspection regions.
+3. Refine visual materials and verify all camera clearances with geometry-aware path tooling as model complexity increases.

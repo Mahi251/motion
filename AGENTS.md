@@ -1,10 +1,9 @@
 # MOTION repository guide
 
-MOTION is an experimental, manufacturer-independent automotive experience. See [VISION.md](VISION.md), [REQUIREMENTS.md](REQUIREMENTS.md), and [ARCHITECTURE.md](ARCHITECTURE.md) for scope and boundaries.
+MOTION is a full-screen 3D storytelling platform for two independent scroll tracks. The earlier automotive showroom lives on archive/automotive-showroom at 4fdaf86.
 
-- Use the lockfile and verify dependency peer ranges before upgrades. Run the build, Vitest, and Playwright for experience changes.
-- Keep vehicle-specific details in the vehicle profile and asset preparation stage. Preserve camera, paint, headlight, and capture behavior through the normal UI.
-- Keep the site independent of remote asset delivery and record the source, terms, attribution, and modifications of any replacement asset in [ASSETS.md](ASSETS.md).
-- Honor reduced motion, preserve keyboard access, and keep the poster usable when WebGL or asset loading fails. Inspect actual desktop and mobile screenshots after visual changes.
-- Label simulated or inferred data and record its assumptions. Use validated inputs before presenting real engineering quantities.
-- Update [PROGRESS.md](PROGRESS.md), [TESTING.md](TESTING.md), and [DECISIONS.md](DECISIONS.md) when relevant. Commit meaningful milestones. Keep downloaded toolchains and asset intermediates in the ignored .motion-tools directory.
+- Use the supplied timeline core for state transitions, chapter selection, part sampling, camera sampling and inspection. Derive the entire pose from scroll progress.
+- Keep mesh part IDs unique and consistent with their scene manifests. Review geometry pivots, assembly boundaries and camera clearance each time an authored path changes.
+- Use a single canvas and native scroll input. Preserve both exact offsets, modal focus and frozen state. Exercise reverse navigation, fast jumps, wheel, keyboard and touch in browser tests.
+- Keep asset sources, license terms and placeholder limits in [ASSETS.md](ASSETS.md). Use illustrative descriptions for procedural models and camera paths.
+- Update [PROGRESS.md](PROGRESS.md), [TESTING.md](TESTING.md), and [DECISIONS.md](DECISIONS.md) with their relevant results and decisions. Keep downloaded tooling in .motion-tools and preserve meaningful Git checkpoints.

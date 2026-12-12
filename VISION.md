@@ -1,7 +1,5 @@
 # Vision
 
-MOTION explores how vehicle design feels in motion and under changing light. The first visit moves from editorial photography to a live studio. The studio uses an unbranded stand-in so future models can give the lab a coherent identity across both formats.
+MOTION lets visitors understand an object by moving through how it is built. Automotive and Architecture share one interaction. Scroll separates and assembles components, turns the view, and moves into the interior. The full sequence can be retraced in either direction.
 
-Build future chapters around deliberate changes in scale and perspective. Cockpit details, mechanical structure, and driving each require their own framing, controls, and assets. Introduce interactive explanatory layers only where they clarify the car.
-
-Any technical exploration must state its measurement basis. Airflow, drivetrain behavior, and telemetry should be described as illustrative until compared with documented engineering data.
+The first two studies are Apex Concept and Frame House. Each moves from exterior form to construction and human-scale detail, with object notes linked to the geometry. The opening presents the first spatial frame immediately. Typographic cues give each chapter enough context to explore independently.

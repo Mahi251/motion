@@ -1,0 +1,47 @@
+import { chapter, key, part } from '../timeline/story'
+import type { Story } from '../timeline/story'
+
+export const houseStory: Story = {
+  label: 'Architecture',
+  title: ['FRAME', 'HOUSE'],
+  chapters: [
+    chapter(0, .12, 'The residence', 'Two levels sit under a cantilevered roof above an open living floor.', 'facade'),
+    chapter(.12, .29, 'Structure apart', 'Separate the envelope, rooms and load-bearing frame.', 'upper-deck'),
+    chapter(.29, .43, 'Foundation & frame', 'Set the plinth, structural frame and stair in order.', 'frame'),
+    chapter(.43, .57, 'Envelope', 'Close the floors with glazing, cladding and the cantilevered roof.', 'roof'),
+    chapter(.57, .68, 'Fit-out', 'Bring the kitchen, lounge and upper rooms into the shell.', 'lounge'),
+    chapter(.68, .79, 'Ground floor', 'Enter through the pivot door and cross the living floor to the stair.', 'kitchen'),
+    chapter(.79, .91, 'Stair & study', 'Climb through the opening and turn into the upper study.', 'study'),
+    chapter(.91, 1, 'Upper rooms', 'Visit the bedroom and finish at the terrace glazing.', 'bedroom'),
+  ],
+  parts: [
+    part('foundation', 'Foundation & plinth', 'A continuous concrete base defines the footprint and extends into a sheltered entry terrace.', .29, .33, [0, .035, 2.14]),
+    part('frame', 'Post-and-beam frame', 'Recessed posts and dark edge beams leave room for a largely glazed street elevation.', .31, .39, [0, 1.2, 0]),
+    part('ground-walls', 'Ground-floor enclosure', 'The solid rear wall groups the kitchen and services, leaving the living floor open to the glazing.', .33, .42, [-2.9, .4, -1.8]),
+    part('stair', 'Open stair', 'The single straight run rises inside the open stairwell. The section shows the landing and guard independently of the envelope.', .37, .45, [3.5, 1.4, 0]),
+    part('upper-deck', 'Upper floor & stairwell', 'The upper slab has a full-height opening for the stair. Its perimeter continues into the entry canopy.', .38, .46, [0, 2.6, 0]),
+    part('upper-walls', 'Upper enclosure', 'Side and rear walls shelter a bedroom and a study while the landing stays linked to the level below.', .43, .51, [-2.7, 4, -1.7]),
+    part('facade', 'Glazing & mullions', 'Recessed glass and dark mullions separate the sheltered entry, living room and full-width upper view.', .44, .54, [0, 1.1, 3.3]),
+    { ...part('entry', 'Pivot entrance', 'The front leaf pivots into the entry path before the camera passes through the opening.', .46, .54, [1.9, 1.3, 5.5], [.76, .29, 3.03]), reveal: { start: .62, end: .69, rotation: [0, 1.36, 0] } },
+    part('cladding', 'Screen & upper cladding', 'Vertical timber fins filter light beside solid cladding and exposed concrete bands.', .48, .56, [-3.25, 3, 1.2]),
+    { ...part('roof', 'Cantilevered roof', 'A thin roof plate projects beyond the glazing. It lifts during the architectural cutaway so the upper plan can be inspected.', .49, .57, [0, 4.7, 0]), reveal: { start: .60, end: .68, position: [0, 3.8, -.3] } },
+    part('lounge', 'Living room', 'Low seating turns toward the glazing. The rug and table keep the middle of the ground floor open for circulation.', .56, .63, [-5, .75, 1.6]),
+    part('kitchen', 'Kitchen & island', 'An island faces a continuous rear worktop. The walk-through follows the clear route along the front of the house.', .57, .64, [4.3, .55, -1.6]),
+    part('dining', 'Dining area', 'A compact four-seat table sits at the rear of the living floor beside the kitchen.', .57, .65, [-2, 1.4, -4.5]),
+    part('study', 'Upper study', 'A desk and a low bookcase define the east side of the upper floor beside the stair landing.', .58, .65, [4.5, 3, -.7]),
+    part('bedroom', 'Upper bedroom', 'An upholstered bed and storage face the full-height front glazing on the west side of the upper level.', .59, .66, [-4.75, 3.2, -1.1]),
+    part('terrace', 'Terrace & guard', 'The upper slab extends past the enclosure to form a sheltered terrace with a continuous low guard.', .58, .65, [0, 2.7, 3]),
+  ],
+  camera: [
+    key(0, [13.5, 8, 14.4], [0, 2.35, 0]), key(.12, [14.3, 9.4, 13.1], [0, 2.85, 0]),
+    key(.28, [18.5, 12.7, 18.05], [0, 4.28, .4]), key(.39, [17.2, 10.65, 12.9], [0, 3.5, .2]),
+    key(.5, [12.5, 8.9, 13.5], [0, 3, 0]), key(.59, [10.2, 7.5, 13.7], [0, 2.85, 0]),
+    key(.64, [5.9, 5.2, 12], [0, 2.6, 0]), key(.68, [.12, 1.72, 5.55], [.12, 1.55, 1.1]),
+    key(.72, [.12, 1.72, 2.27], [-2.05, 1.4, .72]), key(.744, [.12, 1.72, 1.82], [-2.55, 1.15, .34]),
+    key(.77, [1.17, 1.76, 2.13], [2.67, 1.87, -.9]), key(.797, [2.65, 1.9, 1.28], [2.65, 2.6, -1.45]),
+    key(.824, [2.65, 2.72, .08], [2.65, 2.56, -1.70]), key(.848, [2.65, 3.55, -1.14], [2.52, 3.26, -2.65]),
+    key(.874, [2.65, 4.65, -2.44], [.63, 4.17, -1.72]), key(.903, [1.15, 4.65, -2.48], [.42, 4.12, -1.35]),
+    key(.93, [-.55, 4.65, -1.47], [-2.46, 3.83, -.26]), key(.961, [-1.05, 4.65, 1.18], [-2.55, 3.87, -.39]),
+    key(.982, [.1, 4.65, 1.62], [-.4, 4.33, 3.9]), key(1, [1.02, 4.65, 2.02], [-.5, 4.21, 8]),
+  ],
+}

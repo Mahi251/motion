@@ -1,25 +1,15 @@
 # Architecture
 
-## Runtime
+## State and input
 
-- App owns the editorial chapters, browser navigation, media preferences, viewer activation, and configuration controls. GSAP and ScrollTrigger drive the opening and scroll progress. Lenis handles smooth section navigation with a native behavior path for reduced motion.
-- The WebGL module loads near the viewer after the poster. React Three Fiber provides the render loop and Drei provides glTF and HDRI loading and camera controls. WebGL failure exposes the poster and a clear status.
-- Zustand stores selected paint, camera, lights, environment, quality, and photography state. Scroll progress is read each frame outside React state. Camera presets reclaim framing after an orbit gesture.
-- Vehicle definitions identify a GLB, its heading, material slots, and lamp positions in showroom coordinates. A normalized clone centers the vehicle on the floor and gives the scene its own mutable paint and light materials. Other meshes and textures remain shared through the loader cache.
-- Studio lighting, the concrete floor, and the GLSL contact shadow belong to the scene. Auto quality caps pixel density and lowers it after sustained slow frames. Offscreen canvases pause frame rendering. Capture renders the current camera to the existing canvas and encodes a PNG.
-- Web Audio synthesizes the opt-in arrival cue. No audio files or recording permissions are needed.
+The project copies the supplied renderer-independent core, its reference manifest, README and nine unit tests into src/timeline. The live scene manifests in src/scenes retain the same part, chapter, reveal, and camera contracts. The sole engine extension is an optional assembled preview that interpolates back to the staged pose before the original assembly interval.
 
-## Asset contract
+A fixed native scrolling element has 5,200 pixels of travel at any viewport height. Its offset maps to normalized progress. Zustand stores the core state, including a value for each tab. Switching first samples the outgoing offset, then restores the incoming offset on the same element. The chapter rail sets offsets directly, so it uses the same code path as wheel, touch, and keyboard.
 
-The default car is Y-up. A profile rotates its nose toward +Z and lists adjustable material names. The stage scales the longest horizontal extent to 4.6 display units. Lamp positions in the profile use the same centered and grounded coordinate system. Preserve the hierarchy for future mechanical views.
+## Rendering and inspection
 
-## Future module seams
+A persistent React Three Fiber canvas connects its input events to the scroll element. Only the active model is mounted. The demand-driven render loop samples a complete frame from the core and sets group transforms and camera position directly. The scene and canvas remain fixed while the transparent scroll area moves. The house and car share geometry and material primitives and a locally hosted HDR lighting rig.
 
-| Area | Integration point |
-| --- | --- |
-| Cockpit, exploded, X-ray, blueprint | A new mode takes camera control and maps stable node IDs to presentation state. Preserve factory transforms for reversible poses. |
-| Airflow, weather, time of day | Add material and environment controllers and a separate overlay. Describe streamline inputs and units before showing engineering labels. |
-| Driving and telemetry | Load a Rapier world only on entry to a drive mode. Define fixed-step inputs and display units independently from rendering. Keep physical dimensions independent of showroom normalization. |
-| Engine audio | Adapt vehicle inputs to Web Audio parameters. Keep the audio graph isolated from the render loop. |
-| Tracking, XR | Add camera/input adapters after deliberate activation. Test device compatibility and permission denial. |
-| Assistant | Use a separate UI entry point and bounded, sourced vehicle data. |
+Named part groups receive actual 3D hits. The marker provides a scene-linked shortcut, and the Inspect button and object picker provide keyboard access. An HTML modal dialog makes the background inert. The session stores the exact physical offset, disables native scrolling, and restores the offset if an event is attempted while the dialog is open. The timeline core suppresses scroll updates until dismissal. Selecting another object changes the displayed record in one state update.
+
+The 3D camera uses authored waypoints with the supplied eased interpolation. The walkthrough uses the modeled door, sill and stairwell clearances. No runtime collision solver is involved. WebGL2 fallback keeps the chapters and descriptions usable.

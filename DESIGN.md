@@ -1,13 +1,7 @@
 # Design
 
-## First Light
+The navigation is a shared instrument bar, with two experience tabs and a compact inspection control. The model fills the canvas under a restrained charcoal studio grid. A bright chartreuse accent identifies active chapters, markers, and progress. Archivo sets the study titles and Inter handles controls and supporting copy.
 
-Graphite bodywork, concrete, and a narrow warm light source establish the visual identity. Use orange for action, active state, and chapter markers. Warm white carries primary text and mid-gray handles supporting copy. Archivo gives headlines their weight and Inter handles navigation, controls, and credits.
+Apex uses graphite-toned paint, exposed metal assemblies and small lamp details. Frame House uses warm concrete, timber screening, dark mullions, and furnished rooms. Different vantage points share one clock so scroll reverses the whole composition. The type becomes smaller inside the models to leave more of the viewport to the interior.
 
-The opening prioritizes the silhouette and one action. The live studio places the car beside a single setup column, with tools on the image edge. Mobile stacks adjustments below the viewport. The last chapter gives the editorial study room to breathe.
-
-Photo mode makes the viewport wider and removes the interface from the output. Drag to frame or start with a camera preset. The corners indicate framing in the page, and the downloaded PNG contains the scene.
-
-## Accessibility
-
-Keep controls semantic and visibly focusable. Announce the selected paints, views, and environment through pressed state. Honor reduced motion with direct camera presets, native anchors, and a stationary opening. Color selection includes visible names and a selected check.
+The mobile layout stacks navigation on narrow screens and keeps the chapter rail within thumb reach. The stage uses native scroll gestures. Chapter jumps offer direct access to any scene beat. The page has no timed scene animation or smooth-scroll tween.

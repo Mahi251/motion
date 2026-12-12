@@ -2,7 +2,7 @@
 export type Experience = 'car' | 'house';
 export type Vec3 = readonly [number, number, number];
 export type Chapter = {start:number; end:number; title:string};
-export type Part = {id:string; name:string; details:string; start:number; end:number; from:Vec3; to:Vec3; rotationFrom?:Vec3; rotationTo?:Vec3; reveal?:{start:number;end:number;position?:Vec3;rotation?:Vec3}};
+export type Part = {id:string; name:string; details:string; start:number; end:number; from:Vec3; to:Vec3; rotationFrom?:Vec3; rotationTo?:Vec3; preview?:{start:number;end:number}; reveal?:{start:number;end:number;position?:Vec3;rotation?:Vec3}};
 export type CameraKey = {at:number; position:Vec3; target:Vec3};
 export type Scene = {chapters:readonly Chapter[]; parts:readonly Part[]; camera:readonly CameraKey[]};
 const zero:Vec3 = [0,0,0];
@@ -10,7 +10,12 @@ export const clamp = (v:number):number => Number.isFinite(v) ? Math.min(1,Math.m
 export const ease = (v:number):number => {const x=clamp(v); return x*x*(3-2*x)};
 const mix = (a:Vec3,b:Vec3,t:number):Vec3 => t<=0?a:t>=1?b:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 export function samplePart(part:Part, progress:number){
-  const p=clamp(progress); const t=ease((p-part.start)/(part.end-part.start));
+  const p=clamp(progress);
+  if(part.preview && p<part.start){
+    const t=ease((p-part.preview.start)/(part.preview.end-part.preview.start));
+    return {position:mix(part.to,part.from,t),rotation:mix(part.rotationTo??zero,part.rotationFrom??zero,t),visible:true,assembled:t===0};
+  }
+  const t=ease((p-part.start)/(part.end-part.start));
   const r=part.reveal; const u=r?ease((p-r.start)/(r.end-r.start)):0;
   return {position:mix(mix(part.from,part.to,t),r?.position??part.to,u),rotation:mix(mix(part.rotationFrom??zero,part.rotationTo??zero,t),r?.rotation??part.rotationTo??zero,u),visible:p>=part.start,assembled:t===1};
 }
