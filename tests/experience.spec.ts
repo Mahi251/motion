@@ -172,6 +172,24 @@ test('outside inspection frames every available part and restores the exact exte
   }
 })
 
+test('shadow maps redraw only when assemblies move, not during camera travel', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 450 })
+  await enter(page)
+  await page.getByLabel('Experience settings').click()
+  await page.getByRole('combobox', { name: 'Graphics', exact: true }).selectOption('high')
+  await page.getByLabel('Experience settings').click()
+  await page.getByRole('tab', { name: 'Architecture' }).click()
+  await expect(frame(page)).toHaveAttribute('data-tier', 'high')
+  const updates = () => frame(page).evaluate(node => Number(node.dataset.shadowUpdates ?? 0))
+  await move(page, .70 * travel)
+  await expect(frame(page)).toHaveAttribute('data-settled', 'true')
+  const before = await updates()
+  for (const progress of [.72, .74, .76]) await move(page, progress * travel)
+  expect(await updates()).toBe(before)
+  await move(page, .30 * travel)
+  expect(await updates()).toBeGreaterThan(before)
+})
+
 test('scroll sensitivity preserves progress and damped input converges in both directions', async ({ page }) => {
   await enter(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })

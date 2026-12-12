@@ -1,12 +1,15 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
+import { useLoader } from '@react-three/fiber'
+import { BitmapTextureLoader } from './bitmap-texture'
 import {
-  Box3, Color, DoubleSide, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Vector3,
+  Box3, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PlaneGeometry,
+  RepeatWrapping, SRGBColorSpace, Texture, Vector3,
 } from 'three'
 import type { InstancedMesh } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { Block, Beam, TrackPart, finish } from './geometry'
-import { asset, dracoPath } from './assets'
+import { asset, dracoPath, residenceTextures } from './assets'
 import type { Vec3 } from '../timeline/core'
 import type { Material } from 'three'
 
@@ -35,13 +38,11 @@ const leaves = finish('#606848', .8)
 const sand = finish('#787566', .94)
 const cushionGeometry = new Map<string, RoundedBoxGeometry>()
 
+const textureNames = Object.keys(residenceTextures) as (keyof typeof residenceTextures)[]
+
 export function ResidenceSurfaces() {
-  const textures = useTexture({
-    cement: asset('concrete.jpg'), cementNormal: asset('concrete-normal.jpg'), cementRough: asset('concrete-rough.jpg'),
-    wood: asset('oak.jpg'), woodNormal: asset('oak-normal.jpg'), woodRough: asset('oak-rough.jpg'),
-    clothNormal: asset('linen-normal.jpg'),
-    tile: asset('stone.jpg'), tileNormal: asset('stone-normal.jpg'),
-  })
+  const loaded = useLoader(BitmapTextureLoader, textureNames.map(name => residenceTextures[name]))
+  const textures = useMemo(() => Object.fromEntries(textureNames.map((name, i) => [name, loaded[i]])) as Record<keyof typeof residenceTextures, Texture>, [loaded])
   useLayoutEffect(() => {
     for (const [name, tex] of Object.entries(textures)) {
       tex.wrapS = tex.wrapT = RepeatWrapping
@@ -204,25 +205,72 @@ export function KitchenDetails() {
   </>
 }
 
+/** Deterministic hash in [0, 1) so the planting layout is identical on every load. */
+const scatter = (seed: number) => {
+  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453
+  return value - Math.floor(value)
+}
+
+/** One ornamental grass clump: curved, tapering blades with a darker base and pale tips. */
+function grassTuft() {
+  const blades = 15, segments = 5
+  const positions: number[] = [], colors: number[] = [], indices: number[] = []
+  const base = new Color('#3f4a2e'), tip = new Color('#c4c48e'), shade = new Color()
+  for (let b = 0; b < blades; b++) {
+    const angle = (b / blades) * Math.PI * 2 + scatter(b) * .8
+    const height = .30 + scatter(b + 40) * .26
+    const lean = .10 + scatter(b + 80) * .22
+    const width = .016 + scatter(b + 120) * .012
+    const ox = Math.cos(angle), oz = Math.sin(angle)
+    const start = positions.length / 3
+    for (let s = 0; s <= segments; s++) {
+      const t = s / segments
+      const reach = .015 + lean * t * t
+      const half = width * (1 - t * .92) / 2
+      const cx = ox * reach, cy = height * t * (1 - lean * .35 * t), cz = oz * reach
+      positions.push(cx - oz * half, cy, cz + ox * half, cx + oz * half, cy, cz - ox * half)
+      shade.copy(base).lerp(tip, Math.pow(t, .8))
+      colors.push(shade.r, shade.g, shade.b, shade.r, shade.g, shade.b)
+      if (s < segments) {
+        const v = start + s * 2
+        indices.push(v, v + 1, v + 2, v + 1, v + 3, v + 2)
+      }
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  return geometry
+}
+const tuftGeometry = grassTuft()
+const tuftMaterial = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: .86 })
+const bedTufts = 36
+
 export function Grounds() {
   const bladeMesh = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     const mesh = bladeMesh.current
     if (!mesh) return
     const transform = new Object3D()
-    const greens = ['#9da480', '#bac094', '#747f60'].map(color => new Color(color))
+    const tints = ['#c9cfa6', '#e2e2b8', '#a9b48a', '#d5cf9c'].map(color => new Color(color))
     let index = 0
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 9; i++) {
-        for (const tip of [-1, 0, 1]) {
-          transform.position.set(side * (2.25 + i * .37) + tip * .052, .27, 4.42 + (i % 3) * .43)
-          transform.rotation.set(tip * .24, i * .55, tip * .27 + .09)
-          transform.scale.set(.86 + .1 * (tip + 1), .75 + .12 * (i % 4), 1)
-          transform.updateMatrix()
-          mesh.setMatrixAt(index, transform.matrix)
-          mesh.setColorAt(index, greens[(i + tip + 1) % 3])
-          index++
-        }
+      for (let i = 0; i < bedTufts; i++) {
+        const seed = i * 7.31 + (side + 2) * 101
+        // Jittered rows inside the 4.18 x 2.19 m gravel bed, leaving a margin at the edging.
+        const column = i % 9, row = Math.floor(i / 9)
+        const x = side * (2.25 + column * .32 + (scatter(seed) - .5) * .14)
+        const z = 3.92 + row * .48 + (scatter(seed + 3) - .5) * .22 + (column % 2) * .16
+        const size = 1.0 + scatter(seed + 5) * .7
+        transform.position.set(x, .05, z)
+        transform.rotation.set(0, scatter(seed + 7) * Math.PI * 2, 0)
+        transform.scale.set(size, size * (.85 + scatter(seed + 9) * .35), size)
+        transform.updateMatrix()
+        mesh.setMatrixAt(index, transform.matrix)
+        mesh.setColorAt(index, tints[Math.floor(scatter(seed + 11) * tints.length)])
+        index++
       }
     }
     mesh.instanceMatrix.needsUpdate = true
@@ -236,8 +284,7 @@ export function Grounds() {
       <Block at={[side*5.06,.09,4.13]} size={[.16,.17,2.9]} material={concrete} />
       <Prop name="plant" at={[side*5.35,.04,2.03]} width={1.00} yaw={side*1.2} />
     </group>)}
-    <instancedMesh ref={bladeMesh} args={[undefined, undefined, 54]} material={leaves} receiveShadow>
-      <coneGeometry args={[.075,.48,5]} />
-    </instancedMesh>
+    <instancedMesh ref={bladeMesh} args={[tuftGeometry, tuftMaterial, bedTufts * 2]} castShadow receiveShadow />
+
   </group>
 }

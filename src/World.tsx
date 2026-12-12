@@ -1,8 +1,9 @@
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Component, Suspense, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment } from '@react-three/drei'
-import { Box3, Box3Helper, HalfFloatType, MathUtils, Mesh, PerspectiveCamera, Spherical, Vector3, WebGLRenderTarget } from 'three'
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { BitmapTextureLoader } from './scenes/bitmap-texture'
+import { Environment, useEnvironment, useGLTF } from '@react-three/drei'
+import { Box3, Box3Helper, HalfFloatType, MathUtils, Mesh, PerspectiveCamera, Spherical, Texture, Vector3, WebGLRenderTarget } from 'three'
 import type { Group, LineBasicMaterial, Object3D } from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
@@ -12,7 +13,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import Car from './scenes/Car'
 import House from './scenes/House'
 import { InspectPart } from './scenes/geometry'
-import { asset } from './scenes/assets'
+import { dracoPath, sceneAssets } from './scenes/assets'
 import { frame } from './timeline/core'
 import type { Experience, Vec3 } from './timeline/core'
 import { damp } from './timeline/motion'
@@ -38,8 +39,8 @@ const presets: Record<Experience, Record<string, Preset>> = {
     'wheel--1--1': { direction: [-1.35, .47, -.79] },
     'wheel-1-1': { direction: [1.35, .47, .79] },
     'wheel-1--1': { direction: [1.35, .47, -.79] },
-    powertrain: { direction: [.86, 1.31, .93], context: ['transmission'], distance: 1.64 },
-    transmission: { direction: [1.32, .81, -.88], distance: 1.54 },
+    powertrain: { direction: [.86, 1.31, .93], distance: 1.64 },
+    transmission: { direction: [1.32, .81, -.88], distance: 1.2 },
     suspension: { direction: [1.19, .89, 1.35], context: ['chassis'] },
     cockpit: { direction: [-1.02, .70, -.89], context: ['chassis'] },
     'door-left': { direction: [-1.25, .52, .92], context: ['cockpit', 'chassis'] },
@@ -63,10 +64,11 @@ const presets: Record<Experience, Record<string, Preset>> = {
 const defaultPreset: Preset = { direction: [1.28, .84, 1.45] }
 type RenderTier = 'economy' | 'studio' | 'high'
 
-function TrackedModel({ active, anchor, onReady, samplePacing }: {
+function TrackedModel({ active, anchor, onReady, samplePacing, shadowDirty, composed }: {
   active: Experience; anchor: RefObject<HTMLButtonElement | null>; onReady: (ready: boolean) => void
-  samplePacing: (seconds: number) => void
+  samplePacing: (seconds: number) => void; shadowDirty: RefObject<boolean>; composed: RefObject<boolean>
 }) {
+  const poses = useRef<number[]>([])
   const root = useRef<Group>(null)
   const objects = useRef(new Map<string, Object3D>())
   const invalidate = useThree(state => state.invalidate)
@@ -104,6 +106,7 @@ function TrackedModel({ active, anchor, onReady, samplePacing }: {
     const hidden: Object3D[] = []
     root.current?.traverse(node => { if (node.userData.inspectionOccluder) hidden.push(node) })
     cutaways.current = hidden
+    if (import.meta.env.DEV) Object.assign(window, { __motionRoot: root.current })
     invalidate()
     const unsubscribe = useStory.subscribe(() => invalidate())
     const unsubscribeView = useView.subscribe(() => invalidate())
@@ -111,9 +114,47 @@ function TrackedModel({ active, anchor, onReady, samplePacing }: {
   }, [active, invalidate])
   useEffect(() => () => { helper.geometry.dispose(); (helper.material as LineBasicMaterial).dispose() }, [helper])
 
+  // Compile the study's shader programs in parallel (KHR_parallel_shader_compile) and upload its textures
+  // while the model is hidden, so mounting a study never freezes the page on its first frame.
+  const compiled = useRef(false)
+  const get = useThree(state => state.get)
+  useLayoutEffect(() => {
+    const group = root.current
+    if (!group) return
+    let cancelled = false
+    compiled.current = false
+    group.visible = false
+    onReady(false)
+    const { gl, camera, scene } = get()
+    // Studio and High draw through the composer's offscreen target, where three selects programs without tone
+    // mapping and with linear output. Compile against an offscreen target too, or every program compiles twice.
+    const offscreen = composed.current ? new WebGLRenderTarget(1, 1, { type: HalfFloatType }) : null
+    const previous = gl.getRenderTarget()
+    gl.setRenderTarget(offscreen)
+    const compiling = gl.compileAsync(group, camera, scene)
+    gl.setRenderTarget(previous)
+    offscreen?.dispose()
+    compiling.catch(() => undefined).then(() => {
+      if (cancelled) return
+      const textures = new Set<Texture>()
+      group.traverse(node => {
+        if (!(node instanceof Mesh)) return
+        for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+          for (const value of Object.values(material)) if (value instanceof Texture) textures.add(value)
+        }
+      })
+      textures.forEach(texture => gl.initTexture(texture))
+      compiled.current = true
+      group.visible = true
+      onReady(true)
+      invalidate()
+    })
+    return () => { cancelled = true }
+  }, [active, get, invalidate, onReady])
+
   useFrame(({ camera, size, gl }, delta) => {
     const state = useStory.getState()
-    if (state.active !== active || !(camera instanceof PerspectiveCamera) || size.width < 1 || size.height < 1) return
+    if (!compiled.current || state.active !== active || !(camera instanceof PerspectiveCamera) || size.width < 1 || size.height < 1) return
     const reduced = motionPreference.matches
     const seconds = Math.min(delta || 1 / 60, .05)
     const desiredProgress = state.progress[active]
@@ -135,6 +176,15 @@ function TrackedModel({ active, anchor, onReady, samplePacing }: {
     const drawCut = selected !== null
     const allowed = []
     for (const occluder of cutaways.current) occluder.visible = !drawCut
+    // Shadows depend only on part poses and cutaway visibility, never on the camera: redraw the
+    // shadow map on frames where one of them changes and skip it during pure camera travel.
+    const pose = poses.current
+    let index = 0
+    const record = (value: number) => {
+      if (pose[index] !== value) { pose[index] = value; shadowDirty.current = true }
+      index++
+    }
+    record(drawCut ? 1 : 0)
     for (const part of shot.parts) {
       const object = objects.current.get(part.id)
       if (!object) continue
@@ -142,6 +192,9 @@ function TrackedModel({ active, anchor, onReady, samplePacing }: {
       object.rotation.set(...part.rotation)
       object.visible = part.visible && (!drawCut || part.id === selected || Boolean(preset.context?.includes(part.id)))
       if (object.visible) allowed.push(part.id)
+      record(object.visible ? 1 : 0)
+      for (const value of part.position) record(value)
+      for (const value of part.rotation) record(value)
     }
     root.current?.updateMatrixWorld(true)
 
@@ -236,9 +289,9 @@ function TrackedModel({ active, anchor, onReady, samplePacing }: {
     canvas.dataset.settled = String(!animating)
   })
 
-  useEffect(() => { onReady(true) }, [onReady])
+  const model = useMemo(() => active === 'car' ? <Car /> : <House />, [active])
   return <>
-    <group ref={root}>{active === 'car' ? <Car /> : <House />}</group>
+    <group ref={root}>{model}</group>
     <primitive object={helper} />
   </>
 }
@@ -255,7 +308,7 @@ function ShopFloor({ active, tier }: { active: Experience; tier: RenderTier }) {
       shadow-bias={-.00019} shadow-normalBias={.018} shadow-radius={3} />
     <directionalLight color={car ? '#80aabd' : '#a7bdcf'} position={[-6, 4, -7]} intensity={car ? 1.74 : 1.09} />
     <directionalLight color={car ? '#ffe1b2' : '#ffcf93'} position={[1, 3, -5]} intensity={car ? .46 : .62} />
-    <Environment files={asset(car ? 'studio.hdr' : 'sky.hdr')} environmentIntensity={car ? .99 : .67}
+    <Environment files={sceneAssets[active].environment} environmentIntensity={car ? .99 : .67}
       environmentRotation={[0, car ? .95 : .21, 0]} />
     <mesh position={[0, car ? .012 : -.040, 0]} rotation-x={-Math.PI / 2} receiveShadow>
       <planeGeometry args={[160, 160]} />
@@ -272,6 +325,35 @@ function ShopFloor({ active, tier }: { active: Experience; tier: RenderTier }) {
   </>
 }
 
+/**
+ * Once the visible study has drawn, fetch the other study's models, maps and HDRI so a tab switch does not
+ * suspend the stage. One asset starts at a time, only while scroll and inspection input are quiet and the
+ * frame has settled, so parsing never competes with a moving camera.
+ */
+function Prefetch({ active }: { active: Experience }) {
+  const gl = useThree(state => state.gl)
+  useEffect(() => {
+    const other = sceneAssets[active === 'car' ? 'house' : 'car']
+    const tasks = [
+      ...other.models.map(model => () => useGLTF.preload(model, dracoPath, false)),
+      ...other.textures.map(texture => () => useLoader.preload(BitmapTextureLoader, texture)),
+      () => useEnvironment.preload({ files: other.environment }),
+    ]
+    let lastInput = performance.now()
+    const touch = () => { lastInput = performance.now() }
+    const unsubscribe = [useStory.subscribe(touch), useView.subscribe(touch)]
+    let timer = 0
+    const tick = () => {
+      const quiet = performance.now() - lastInput > 1100 && gl.domElement.dataset.settled === 'true'
+      if (quiet) tasks.shift()?.()
+      if (tasks.length) timer = window.setTimeout(tick, quiet ? 350 : 500)
+    }
+    timer = window.setTimeout(tick, 1500)
+    return () => { clearTimeout(timer); unsubscribe.forEach(stop => stop()) }
+  }, [active, gl])
+  return null
+}
+
 const gradeShader = {
   uniforms: { tDiffuse: { value: null } },
   vertexShader: 'varying vec2 coord; void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -283,9 +365,9 @@ const gradeShader = {
     'gl_FragColor = vec4(frame.rgb * mask, frame.a); }',
   ].join('\n'),
 }
-function Finish({ tier }: { tier: RenderTier }) {
+function Finish({ tier, shadowDirty }: { tier: RenderTier; shadowDirty: RefObject<boolean> }) {
   const { gl, camera, scene, size, viewport } = useThree()
-  const shadowClock = useRef(0)
+  useLayoutEffect(() => { shadowDirty.current = true }, [tier, shadowDirty])
   const composer = useMemo(() => {
     if (tier === 'economy') return null
     const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: tier === 'high' ? 2 : 0 })
@@ -311,17 +393,21 @@ function Finish({ tier }: { tier: RenderTier }) {
     composer?.dispose()
   }, [composer])
   useFrame((state, delta) => {
-    gl.shadowMap.autoUpdate = tier === 'high'
-    if (tier === 'studio') {
-      shadowClock.current += delta
-      if (shadowClock.current >= .066 || state.gl.domElement.dataset.settled === 'true') {
-        shadowClock.current = 0
-        gl.shadowMap.needsUpdate = true
-      }
+    gl.shadowMap.autoUpdate = false
+    if (shadowDirty.current && tier !== 'economy') {
+      gl.shadowMap.needsUpdate = true
+      shadowDirty.current = false
+      const element = gl.domElement
+      element.dataset.shadowUpdates = String(Number(element.dataset.shadowUpdates ?? 0) + 1)
     }
+    gl.info.autoReset = false
+    gl.info.reset()
     if (composer) composer.render(delta)
     else state.gl.render(state.scene, state.camera)
-    state.gl.domElement.dataset.tier = tier
+    const canvas = state.gl.domElement
+    canvas.dataset.tier = tier
+    canvas.dataset.calls = String(gl.info.render.calls)
+    canvas.dataset.triangles = String(gl.info.render.triangles)
   }, 1)
   return null
 }
@@ -332,29 +418,36 @@ class WorldBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   render() { return this.state.crashed ? this.props.fallback : this.props.children }
 }
 
-export function World({ viewport, anchor, inspect }: {
+export const World = memo(function World({ viewport, anchor, inspect }: {
   viewport: RefObject<HTMLDivElement | null>; anchor: RefObject<HTMLButtonElement | null>; inspect: (id: string) => void
 }) {
   const active = useStory(state => state.active)
   const quality = useView(state => state.quality)
   const [slower, setSlower] = useState(false)
-  const sample = useRef({ time: 0, frames: 0 })
+  const sample = useRef({ time: 0, frames: 0, strikes: 0 })
+  const shadowDirty = useRef(true)
+  const composed = useRef(false)
   const [ready, setReady] = useState(false)
   const [webgl, setWebgl] = useState<boolean | null>(null)
   const tier = quality === 'high' ? 'high' : quality === 'economy' || slower ? 'economy' : 'studio'
+  // Read by the compile pass of a newly mounted study; tier is derived state, so mirroring it in render is safe.
+  composed.current = tier !== 'economy'
   useEffect(() => {
     const context = document.createElement('canvas').getContext('webgl2')
     setWebgl(Boolean(context))
     context?.getExtension('WEBGL_lose_context')?.loseContext()
   }, [])
 
+  // Downgrade only after two consecutive slow windows of motion. Isolated stalls (asset parsing,
+  // shader compilation, a background tab) are excluded because they are not sustained rendering cost.
   function monitor(seconds: number) {
-    if (quality !== 'auto' || slower || seconds <= 0) return
+    if (quality !== 'auto' || slower || seconds <= 0 || seconds > .2) return
     sample.current.time += seconds
     sample.current.frames++
     if (sample.current.time < .85) return
-    if (sample.current.frames / sample.current.time < 39) setSlower(true)
-    sample.current = { time: 0, frames: 0 }
+    const slow = sample.current.frames / sample.current.time < 39
+    sample.current = { time: 0, frames: 0, strikes: slow ? sample.current.strikes + 1 : 0 }
+    if (sample.current.strikes >= 2) setSlower(true)
   }
 
   const unavailable = <p className="world-status" role="status">WebGL2 is unavailable. Chapter notes and object descriptions are still accessible.</p>
@@ -363,16 +456,18 @@ export function World({ viewport, anchor, inspect }: {
     {webgl && <WorldBoundary fallback={unavailable}>
       <Canvas frameloop="demand" shadows={tier !== 'economy'} dpr={tier === 'economy' ? 1 : [1, tier === 'high' ? 1.75 : 1.25]}
         eventSource={viewport} eventPrefix="client" gl={{ powerPreference: 'high-performance', antialias: true }}
+        onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV }}
         camera={{ position: [5.65, 2.1, 7.05], fov: 34, near: .03, far: 100 }}>
         <Suspense fallback={null}>
           <ShopFloor active={active} tier={tier} />
           <InspectPart.Provider value={inspect}>
-            <TrackedModel key={active} active={active} anchor={anchor} onReady={setReady} samplePacing={monitor} />
+            <TrackedModel key={active} active={active} anchor={anchor} onReady={setReady} samplePacing={monitor} shadowDirty={shadowDirty} composed={composed} />
           </InspectPart.Provider>
-          <Finish tier={tier} />
+          <Finish tier={tier} shadowDirty={shadowDirty} />
+          <Prefetch active={active} />
         </Suspense>
       </Canvas>
       {!ready && <p className="world-status" role="status">Preparing the 3D stage</p>}
     </WorldBoundary>}
   </div>
-}
+})

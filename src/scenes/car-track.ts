@@ -23,7 +23,7 @@ export const carStory: Story = {
         rotationFrom: [0, z * .29, -x * .19] as Vec3 }
     })),
     part('powertrain', 'Engine', 'Machined cam-cover ribs, exhaust runners and braided oil lines sit under the front bodywork. Use inspection to see the assembly in isolation.', .395, .463, [1.42, 1.73, .45]),
-    part('transmission', 'Transmission', 'The bellhousing joins the engine to an illustrative cast gearcase with flange hardware and an output shaft.', .408, .476, [-.42, 1.12, .25]),
+    part('transmission', 'Transmission', 'A low clutch housing behind the engine feeds a torque tube beneath the cabin floor to an illustrative rear transaxle with half-shafts.', .408, .476, [-.42, 1.12, .25]),
     part('cockpit', 'Cockpit', 'Slim seat shells, a compact instrument display and a small steering wheel sit inside the central tub.', .45, .53, [0, 2.38, .26]),
     part('front-body', 'Front bodywork', 'A low nose, wing-shaped lamps and pronounced front arches define the leading edge of the concept.', .47, .55, [0, 1.44, 2.14]),
     part('rear-body', 'Rear bodywork', 'Rear haunches wrap the wheels. A narrow light bar sits above the dark diffuser assembly.', .48, .565, [0, 1.44, -2.05]),
@@ -40,8 +40,22 @@ export const carStory: Story = {
     key(.46, [8.49, 3.32, -.48], [0, .77, 0]), key(.53, [6.69, 3.16, -5.76], [0, .78, 0]),
     key(.62, [.7, 2.71, -8.38], [0, .74, 0]), key(.69, [-5.21, 2.52, -6.61], [0, .73, 0]),
     key(.746, [-8.33, 2.56, -2.88], [0, .77, .03]), key(.792, [-5.0, 1.9, -.73], [-.3, .77, -.15]),
-    key(.829, [-3.04, 1.43, .29], [-.45, 1.03, .61]), key(.862, [-1.84, 1.12, .43], [-.19, 1.02, .79]),
-    key(.897, [-.64, 1.086, .47], [-.06, .91, 1.08]), key(.931, [-.23, 1.087, .43], [-.02, .886, 1.08]),
+    key(.829, [-3.10, 1.34, -.05], [-.45, 1.0, .35]), key(.862, [-1.85, 1.12, -.02], [-.20, .98, .62]),
+    key(.897, [-.80, 1.00, 0], [-.06, .93, 1.0]), key(.931, [-.30, 1.05, .24], [-.02, .89, 1.08]),
     key(1, [0, 1.102, .41], [0, .888, 1.16]),
   ],
 }
+
+/**
+ * Free-space envelope for the cockpit entry, measured against the assembled mesh with the driver's door open
+ * (.motion-tools/freespace.mjs). Inside each box every point keeps at least `clearance` metres from visible triangles.
+ * The route passes through the middle of the door aperture, dips under the cage rail and rises into the central seat.
+ */
+export const cockpitClearance = {
+  from: .80,
+  boxes: [
+    { name: 'door aperture', min: [-5.2, .95, -.8], max: [-1.2, 2.0, .2], clearance: .22 },
+    { name: 'sill and cage rail', min: [-1.2, .95, -.25], max: [-.5, 1.04, .12], clearance: .2 },
+    { name: 'central seat', min: [-.6, .95, -.1], max: [.05, 1.105, .45], clearance: .12 },
+  ],
+} as const

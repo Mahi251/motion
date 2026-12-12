@@ -15,3 +15,9 @@ Mid Century Lounge Chair — Kuutti Siitonen
 Potted Plant 01 — Rico Cilliers
 
 Draco binaries from the Three.js distribution are licensed under Apache 2.0. The license text ships alongside these credits.
+
+Software and font notices in this folder
+third-party.txt — license texts of the bundled open-source packages (three.js, React, React Three Fiber, drei, zustand and their dependencies)
+Archivo-OFL.txt and Inter-OFL.txt — SIL Open Font License 1.1
+Lucide.txt — Lucide icons, ISC with MIT portions
+Draco.txt — Draco decoder, Apache 2.0

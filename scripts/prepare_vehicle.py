@@ -159,15 +159,23 @@ def mechanical_detail(groups):
         shaft("Hose coupling", (sign*.43,.73,1.43), (sign*.44,.66,1.424), .03, copper, drive)
         for x,z in ((.22,1.51),(.22,1.84),(.30,1.54),(.30,1.82)):
             shaft("Cam cover fastener", (sign*x,.758,z), (sign*x,.807,z), .014, brushed, drive, 6)
+    # Front engine, central driver: drive runs below the 0.27 m cabin floor to a rear transaxle,
+    # leaving the footwell and pedal box clear for the cockpit camera.
     gearbox = groups["transmission"]
-    housing("Bellhousing", (0,.39,1.28), (.50,.31,.36), .11, cast, gearbox)
-    housing("Transmission case", (0,.355,.996), (.392,.28,.54), .072, aluminum, gearbox)
-    housing("Rear bearing retainer", (0,.355,.727), (.30,.219,.092), .035, brushed, gearbox)
-    shaft("Output flange", (0,.355,.72),(0,.355,.596), .084, cast, gearbox)
-    for z in (.82,.93,1.04,1.15):
-        housing("Cast web", (0,.48,z), (.34,.045,.031), .012, cast, gearbox)
+    housing("Clutch housing", (0,.215,1.40), (.36,.15,.22), .05, cast, gearbox)
+    shaft("Torque tube", (0,.20,1.29), (0,.20,-1.40), .052, brushed, gearbox, 20)
+    for z in (.70,-.10,-.90):
+        housing("Torque tube carrier", (0,.205,z), (.20,.06,.05), .012, cast, gearbox)
+    housing("Transaxle case", (0,.30,-1.66), (.44,.27,.46), .07, aluminum, gearbox)
+    housing("Differential cover", (0,.29,-1.92), (.34,.21,.07), .03, cast, gearbox)
+    shaft("Input flange", (0,.21,-1.40), (0,.21,-1.45), .07, cast, gearbox)
+    for z in (-1.80,-1.69,-1.58,-1.47):
+        housing("Cast web", (0,.445,z), (.34,.03,.026), .010, cast, gearbox)
         for x in (-.164,.164):
-            shaft("Case flange bolt",(x,.491,z),(x,.518,z),.015,brushed,gearbox,6)
+            shaft("Case flange bolt", (x,.43,z), (x,.465,z), .015, brushed, gearbox, 6)
+    for sign in (-1,1):
+        shaft("Half-shaft", (sign*.24,.32,-1.62), (sign*.80,.54,-1.40), .028, brushed, gearbox)
+        shaft("CV boot", (sign*.24,.32,-1.62), (sign*.33,.355,-1.585), .045, hose, gearbox, 12)
     suspension = groups["suspension"]
     for sign in (-1,1):
         for z in (-1.39,1.40):

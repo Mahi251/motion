@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { frame, initialState, sampleCamera, samplePart, transition } from './core'
 import { stories } from './session'
+import { cockpitClearance } from '../scenes/car-track'
 
 test('authored preview, assembly and reveal join without a transform jump', () => {
   for (const story of Object.values(stories)) {
@@ -43,17 +44,15 @@ test('house walkthrough fits the door opening and upper slab cutout', () => {
   }
 })
 
-test('cockpit approach waits for the pivoted driver’s door', () => {
+test('cockpit approach stays inside the measured free-space envelope after the door has opened', () => {
   const car = stories.car
   const door = car.parts.find(part => part.id === 'door-left')!
-  for (let i = 830; i <= 931; i++) {
-    const progress = i / 1000
-    const [x, y, z] = sampleCamera(car.camera, progress).position
-    if (x >= -1.08) {
-      expect(samplePart(door, progress).rotation[1]).toBeGreaterThan(1)
-      expect(y).toBeLessThan(1.29)
-      expect(z).toBeGreaterThan(.37)
-      expect(z).toBeLessThan(.53)
-    }
+  const inside = (point: readonly number[], box: (typeof cockpitClearance.boxes)[number]) =>
+    point.every((value, axis) => value >= box.min[axis] - 1e-9 && value <= box.max[axis] + 1e-9)
+  for (let i = cockpitClearance.from * 2000; i <= 2000; i++) {
+    const progress = i / 2000
+    const position = sampleCamera(car.camera, progress).position
+    if (position[0] > -5.2) expect(samplePart(door, progress).rotation[1]).toBeGreaterThan(1.4)
+    expect(cockpitClearance.boxes.some(box => inside(position, box)), `camera at ${progress}: ${position}`).toBe(true)
   }
 })

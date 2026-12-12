@@ -1,0 +1,116 @@
+{
+  "chromium": "159.0.8154.6",
+  "url": "http://127.0.0.1:5174/",
+  "loading": {
+    "desktop": {
+      "firstAutomotiveFrameMs": 2074,
+      "bytesBeforeFirstFrame": 3218506,
+      "architectureSwitchMs": 889,
+      "bytesAfterPrefetch": 6491049,
+      "bytesAfterSwitch": 6493749
+    },
+    "phone": {
+      "firstAutomotiveFrameMs": 962,
+      "bytesBeforeFirstFrame": 3218506,
+      "architectureSwitchMs": 877,
+      "bytesAfterPrefetch": 6491049,
+      "bytesAfterSwitch": 6493749
+    }
+  },
+  "samples": [
+    {
+      "label": "desktop automotive",
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x0000A7AB) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "tier": "studio",
+      "canvas": [
+        1440,
+        900
+      ],
+      "drawCalls": 605,
+      "triangles": 680921,
+      "callbackCount": 205,
+      "callbacksPerSecond": 83.5,
+      "p50FrameIntervalMs": 11.1,
+      "p95FrameIntervalMs": 16.7,
+      "p99FrameIntervalMs": 16.8,
+      "maxFrameIntervalMs": 22.3,
+      "framesOver33ms": 0
+    },
+    {
+      "label": "desktop architecture",
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x0000A7AB) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "tier": "studio",
+      "canvas": [
+        1440,
+        900
+      ],
+      "drawCalls": 618,
+      "triangles": 178226,
+      "callbackCount": 309,
+      "callbacksPerSecond": 125.9,
+      "p50FrameIntervalMs": 5.7,
+      "p95FrameIntervalMs": 11.2,
+      "p99FrameIntervalMs": 16.7,
+      "maxFrameIntervalMs": 16.8,
+      "framesOver33ms": 0
+    },
+    {
+      "label": "emulated phone automotive",
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x0000A7AB) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "tier": "studio",
+      "canvas": [
+        487,
+        1055
+      ],
+      "drawCalls": 605,
+      "triangles": 680921,
+      "callbackCount": 380,
+      "callbacksPerSecond": 154.8,
+      "p50FrameIntervalMs": 5.6,
+      "p95FrameIntervalMs": 11.2,
+      "p99FrameIntervalMs": 16.7,
+      "maxFrameIntervalMs": 16.8,
+      "framesOver33ms": 0
+    },
+    {
+      "label": "emulated phone architecture",
+      "gpu": "ANGLE (Intel, Intel(R) Graphics (0x0000A7AB) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "tier": "studio",
+      "canvas": [
+        487,
+        1055
+      ],
+      "drawCalls": 580,
+      "triangles": 160601,
+      "callbackCount": 438,
+      "callbacksPerSecond": 178.4,
+      "p50FrameIntervalMs": 5.6,
+      "p95FrameIntervalMs": 5.7,
+      "p99FrameIntervalMs": 6,
+      "maxFrameIntervalMs": 11.2,
+      "framesOver33ms": 0
+    }
+  ],
+  "assets": {
+    "public/assets/phase3/apex.glb": 1472420,
+    "public/assets/phase3/chair.glb": 323840,
+    "public/assets/phase3/concrete-normal.webp": 87160,
+    "public/assets/phase3/concrete-rough.webp": 168384,
+    "public/assets/phase3/concrete.webp": 49814,
+    "public/assets/phase3/linen-normal.webp": 339134,
+    "public/assets/phase3/oak-normal.webp": 128812,
+    "public/assets/phase3/oak-rough.webp": 117214,
+    "public/assets/phase3/oak.webp": 75948,
+    "public/assets/phase3/plant.glb": 729772,
+    "public/assets/phase3/sky.hdr": 1173154,
+    "public/assets/phase3/stone-normal.webp": 251606,
+    "public/assets/phase3/stone.webp": 208238,
+    "public/assets/phase3/studio.hdr": 1508872,
+    "public/assets/phase3/draco/draco_decoder.js": 512465,
+    "public/assets/phase3/draco/draco_decoder.wasm": 192420,
+    "public/assets/phase3/draco/draco_wasm_wrapper.js": 58456,
+    "dist/assets/index-ttALvwaj.css": 17207,
+    "dist/assets/index-zc3PREGV.js": 593013,
+    "dist/assets/three-D92hiq8P.js": 794061
+  }
+}
