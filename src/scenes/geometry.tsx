@@ -6,6 +6,7 @@ import type { Vec3 } from '../timeline/core'
 
 export const InspectPart = createContext<(id: string) => void>(() => undefined)
 const box = new BoxGeometry(1, 1, 1)
+const metricBoxes = new Map<string, BoxGeometry>()
 const up = new Vector3(0, 1, 0)
 
 export function TrackPart({ id, children }: { id: string; children: ReactNode }) {
@@ -24,8 +25,20 @@ export function TrackPart({ id, children }: { id: string; children: ReactNode })
 export function Block({ at, size, material, angle = 0, shadow = true }: {
   at: Vec3; size: Vec3; material: Material; angle?: number; shadow?: boolean
 }) {
-  return <mesh geometry={box} material={material} position={at} scale={size} rotation-y={angle}
-    castShadow={shadow} receiveShadow />
+  const key = size.join(',')
+  let geometry = metricBoxes.get(key)
+  if (!geometry) {
+    geometry = new BoxGeometry(...size)
+    const { position, normal, uv } = geometry.attributes
+    for (let i = 0; i < uv.count; i++) {
+      const x = position.getX(i), y = position.getY(i), z = position.getZ(i)
+      uv.setXY(i, Math.abs(normal.getX(i)) > .5 ? z : x, Math.abs(normal.getY(i)) > .5 ? z : y)
+    }
+    metricBoxes.set(key, geometry)
+  }
+  const casts = shadow && size[0] * size[1] * size[2] >= .008
+  return <mesh geometry={geometry} material={material} position={at} rotation-y={angle}
+    castShadow={casts} receiveShadow />
 }
 
 export function Beam({ from, to, width, material }: { from: Vec3; to: Vec3; width: number; material: Material }) {

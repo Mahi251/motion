@@ -1,21 +1,9 @@
-import { DoubleSide, MeshStandardMaterial } from 'three'
-import { Beam, Block, TrackPart, finish } from './geometry'
+import { Beam, Block, TrackPart } from './geometry'
 import type { Vec3 } from '../timeline/core'
-
-const concrete = finish('#a6a08e', .84)
-const stone = finish('#c4bc9f', .82)
-const plaster = finish('#d4ceba', .87)
-const paving = finish('#807b6c', .91)
-const dark = finish('#222c2f', .58, .3)
-const timber = finish('#9f7250', .68)
-const endGrain = finish('#6a4935', .75)
-const upholstery = finish('#a3a58e', .89)
-const linen = finish('#dbd1ad', .9)
-const rug = finish('#706e59', 1)
-const green = finish('#556044', .96)
-const soil = finish('#6a6250', .97)
-const glass = new MeshStandardMaterial({ color: '#bcb9a2', metalness: .19, roughness: .2, transparent: true, opacity: .23, depthWrite: false, side: DoubleSide })
-const lamp = new MeshStandardMaterial({ color: '#fcdb9c', emissive: '#ffb876', emissiveIntensity: 1.25, roughness: .62 })
+import {
+  Artwork, Bathroom, concrete, dark, Drapery, endGrain, FloorLamp, glass, Grounds, KitchenDetails, lamp,
+  linen, paving, plaster, Prop, ResidenceSurfaces, rug, Soft, stone, timber, upholstery,
+} from './ResidenceDetails'
 
 function Window({ x, y, z, width, height, angle = 0 }: {
   x: number; y: number; z: number; width: number; height: number; angle?: number
@@ -23,26 +11,18 @@ function Window({ x, y, z, width, height, angle = 0 }: {
   const count = Math.ceil(width / 1.21)
   return (
     <group position={[x, y, z]} rotation-y={angle}>
-      <Block at={[0, 0, 0]} size={[width, height, .032]} material={glass} shadow={false} />
-      {[-1, 1].map((side) => <Block key={side} at={[0, side * height / 2, .025]} size={[width + .06, .062, .085]} material={dark} />)}
+      <Block at={[0, 0, 0]} size={[width, height, .018]} material={glass} shadow={false} />
+      {[-1, 1].map((side) => <Block key={side} at={[0, side * height / 2, .025]} size={[width + .06, .059, .101]} material={dark} />)}
       {Array.from({ length: count + 1 }, (_, i) => <Block key={i} at={[-width / 2 + i * width / count, 0, .025]}
-        size={[.058, height, .08]} material={dark} />)}
+        size={[.056, height, .105]} material={dark} />)}
+      <Block at={[0, -height/2 + .024, -.068]} size={[width + .035,.030,.037]} material={timber} />
+      <Block at={[0, height/2 - .023, -.061]} size={[width + .035,.026,.036]} material={timber} />
     </group>
   )
 }
 
 function Planter({ at, size = 1 }: { at: Vec3; size?: number }) {
-  return (
-    <group position={at} scale={size}>
-      <Block at={[0, .18, 0]} size={[.65, .36, .65]} material={paving} />
-      <Block at={[0, .365, 0]} size={[.54, .02, .54]} material={soil} />
-      {([[0, .71, .08], [.2, .57, -.12], [-.19, .62, -.12], [-.02, .9, -.04]] as const).map((pos, i) => (
-        <mesh key={i} position={pos} scale={[1, .88 + i * .1, .85]} material={green} castShadow>
-          <icosahedronGeometry args={[.23, 1]} />
-        </mesh>
-      ))}
-    </group>
-  )
+  return <Prop name="plant" at={at} width={size * .61} />
 }
 
 function Chair({ at, angle = 0 }: { at: Vec3; angle?: number }) {
@@ -57,15 +37,24 @@ function Lounge() {
   return (
     <TrackPart id="lounge">
       <Block at={[-2.82, .30, .96]} size={[2.64, .042, 2.5]} material={rug} />
-      <Block at={[-3.58, .58, .83]} size={[.98, .49, 2.46]} material={upholstery} />
-      <Block at={[-3.99, .88, .83]} size={[.19, .61, 2.50]} material={upholstery} />
-      {[-.33, 1.99].map(z => <Block key={z} at={[-3.52, .75, z]} size={[.93, .34, .19]} material={upholstery} />)}
-      {[-.09, .62, 1.33].map(z => <Block key={z} at={[-3.48, .83, z]} size={[.72, .14, .62]} material={linen} />)}
-      <Block at={[-2.36, .55, .84]} size={[.76, .095, 1.29]} material={timber} />
+      <Soft at={[-3.58, .555, .83]} size={[.98, .38, 2.46]} material={upholstery} />
+      <Soft at={[-3.99, .82, .83]} size={[.19, .63, 2.50]} material={upholstery} />
+      {[-.33, 1.99].map(z => <Soft key={z} at={[-3.52, .73, z]} size={[.93, .31, .19]} material={upholstery} />)}
+      {[-.01, .76, 1.53].map(z => <group key={z}>
+        <Soft at={[-3.48, .76, z]} size={[.74, .19, .74]} material={linen} />
+        <Soft at={[-3.85, .905, z]} size={[.21, .43, .73]} material={linen} />
+      </group>)}
+      <Soft at={[-3.72, 1.01, .04]} size={[.18,.33,.30]} material={rug} tilt={.23} />
+      <Soft at={[-3.72, .99, 1.68]} size={[.18,.28,.29]} material={endGrain} tilt={-.23} />
+      <Soft at={[-2.36, .55, .84]} size={[.76, .095, 1.29]} material={stone} radius={.044} />
       <Block at={[-2.36, .40, .84]} size={[.50, .24, 1.10]} material={endGrain} />
       <Block at={[-2.34, .62, .68]} size={[.24, .055, .33]} material={dark} angle={.14} />
-      <Chair at={[-1.55, .29, 1.59]} angle={-.55} />
+      <Block at={[-2.412, .596, 1.04]} size={[.24, .037, .31]} material={linen} angle={-.31} />
+      <Prop name="chair" at={[-1.51, .29, 1.65]} width={.80} yaw={-1.35} />
       <Planter at={[-3.95, .28, 2.51]} size={.73} />
+      <FloorLamp at={[-3.97,.29,-.48]} />
+      <Artwork at={[-4.34, 1.67, .72]} yaw={Math.PI / 2} />
+      <Drapery x={-4.03} y={1.52} z={2.84} width={.60} height={2.36} />
     </TrackPart>
   )
 }
@@ -84,6 +73,7 @@ function Kitchen() {
       <Block at={[.76, 1.53, -1.12]} size={[.19, .054, .055]} material={dark} />
       <Chair at={[-.6, .29, .02]} angle={Math.PI} />
       <Chair at={[.17, .29, .02]} angle={Math.PI} />
+      <KitchenDetails />
     </TrackPart>
   )
 }
@@ -91,6 +81,8 @@ function Kitchen() {
 export default function House() {
   return (
     <>
+      <ResidenceSurfaces />
+      <Grounds />
       <TrackPart id="foundation">
         <Block at={[0, .105, .2]} size={[9.88, .28, 6.82]} material={concrete} />
         <Block at={[0, .25, 0]} size={[9.10, .10, 5.93]} material={paving} />
@@ -128,6 +120,7 @@ export default function House() {
         <Block at={[4.14, 2.99, 0]} size={[1.00, .28, 6.10]} material={stone} />
         <Block at={[2.63, 2.99, 2.34]} size={[2.01, .28, 1.43]} material={stone} />
         <Block at={[2.63, 2.99, -2.71]} size={[2.01, .28, .68]} material={stone} />
+        <Block at={[-1.45, 3.132, 0]} size={[6.22, .018, 6.05]} material={timber} />
         {[-2.91, 2.98].map(z => <Block key={z} at={[0, 2.944, z]} size={[9.34, .17, .16]} material={concrete} />)}
       </TrackPart>
       <TrackPart id="upper-walls">
@@ -154,7 +147,9 @@ export default function House() {
       <TrackPart id="entry">
         <Block at={[-.60, 1.22, 0]} size={[1.18, 2.40, .105]} material={endGrain} />
         {[-.96, -.75, -.54, -.33].map(x => <Block key={x} at={[x, 1.23, .058]} size={[.035, 2.36, .02]} material={timber} />)}
-        <Block at={[-.98, 1.23, .082]} size={[.046, .35, .067]} material={dark} />
+        <Beam from={[-1.025, 1.04, .086]} to={[-1.025, 1.46, .086]} width={.026} material={dark} />
+        <Block at={[-1.025,1.42,.061]} size={[.049,.055,.07]} material={dark} />
+        <Block at={[-1.025,1.09,.061]} size={[.049,.055,.07]} material={dark} />
       </TrackPart>
       <TrackPart id="cladding">
         <Block at={[4.12, 4.42, 2.97]} size={[.69, 2.55, .18]} material={dark} />
@@ -185,15 +180,23 @@ export default function House() {
         <Block at={[.41, 4.225, -.809]} size={[.57, .30, .025]} material={upholstery} />
         <Chair at={[.21, 3.15, -.07]} angle={Math.PI} />
         <Planter at={[1.29, 3.15, .84]} size={.66} />
+        <Soft at={[.77,3.998,-.44]} size={[.26,.038,.21]} material={linen} yaw={.12} />
+        <FloorLamp at={[-.46,3.15,-1.10]} />
+        <Artwork at={[.15,4.49,-2.83]} />
       </TrackPart>
+      <Bathroom />
       <TrackPart id="bedroom">
-        <Block at={[-2.78, 3.43, -.17]} size={[1.63, .44, 2.18]} material={endGrain} />
-        <Block at={[-2.78, 3.70, -.17]} size={[1.59, .19, 2.04]} material={linen} />
-        <Block at={[-2.78, 3.84, -.93]} size={[1.69, .75, .12]} material={timber} />
-        {[-3.15, -2.40].map(x => <Block key={x} at={[x, 3.86, -.69]} size={[.57, .15, .46]} material={plaster} />)}
-        <Block at={[-2.78, 3.83, .355]} size={[1.58, .062, .92]} material={upholstery} />
+        <Soft at={[-2.78, 3.43, -.17]} size={[1.63, .44, 2.18]} material={endGrain} radius={.07} />
+        <Soft at={[-2.78, 3.70, -.17]} size={[1.59, .19, 2.04]} material={linen} radius={.064} />
+        <Soft at={[-2.78, 3.84, -1.055]} size={[1.69, .75, .12]} material={upholstery} radius={.06} />
+        {[-3.15, -2.40].map(x => <Soft key={x} at={[x, 3.89, -.69]} size={[.57, .18, .46]} material={linen} radius={.082} tilt={.23} yaw={.10} />)}
+        <Soft at={[-2.78, 3.81, .25]} size={[1.64, .09, 1.22]} material={upholstery} radius={.042} />
+        <Soft at={[-2.78, 3.872, .65]} size={[1.52,.057,.27]} material={rug} radius={.028} />
         <Block at={[-4.12, 3.74, -.78]} size={[.61, .92, .58]} material={timber} />
-        <Block at={[-3.26, 4.18, -2.78]} size={[1.72, 1.85, .31]} material={endGrain} />
+        <FloorLamp at={[-4.19,3.15,1.08]} />
+        <Artwork at={[-3.05,4.55,-1.23]} />
+        <Drapery x={-3.86} y={4.43} z={2.61} width={.67} height={2.39} />
+        <Drapery x={-.62} y={4.43} z={2.61} width={.60} height={2.39} />
       </TrackPart>
       <TrackPart id="terrace">
         <Block at={[.15, 2.98, 3.17]} size={[7.76, .225, .55]} material={concrete} />

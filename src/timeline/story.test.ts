@@ -52,8 +52,8 @@ test('cockpit approach waits for the pivoted driver’s door', () => {
     if (x >= -1.08) {
       expect(samplePart(door, progress).rotation[1]).toBeGreaterThan(1)
       expect(y).toBeLessThan(1.29)
-      expect(z).toBeGreaterThan(-.70)
-      expect(z).toBeLessThan(.10)
+      expect(z).toBeGreaterThan(.37)
+      expect(z).toBeLessThan(.53)
     }
   }
 })

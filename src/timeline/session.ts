@@ -6,7 +6,6 @@ import { carStory } from '../scenes/car-track'
 import { houseStory } from '../scenes/house-track'
 
 export const stories: Record<Experience, Story> = { car: carStory, house: houseStory }
-export const travel = 5200
 export const useStory = create(initialState)
 
 export function send(event: Event) {

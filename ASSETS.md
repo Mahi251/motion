@@ -1,12 +1,25 @@
 # Assets and licenses
 
-| Asset | Source and terms | Use |
+| Asset | Source and terms | Treatment |
 | --- | --- | --- |
-| Apex Concept | Original project geometry authored in src/scenes/Car.tsx | Lofted body surfaces, wheel-and-brake assemblies, a staged drive module, independent hinged doors, and cockpit props. No external vehicle model. |
-| Frame House | Original project geometry authored in src/scenes/House.tsx | Two levels with concrete slabs, glazing, timber screens, stairs, and furnished rooms. No external building model. |
-| Scroll core | User-provided motion-scroll-core archive | Copied core, reference manifests, README, and tests are in src/timeline. The archive remains in the workspace. |
-| Studio Small 03 | Greg Zaal, [Poly Haven asset](https://polyhaven.com/a/studio_small_03), [CC0 terms](https://polyhaven.com/license) | The prior project’s existing 1K HDRI is reused for physically based reflections. |
-| Archivo and Inter | [Archivo](https://github.com/Omnibus-Type/Archivo) and [Inter](https://github.com/rsms/inter), SIL Open Font License 1.1 | Self-hosted Fontsource packages. Notices ship under public/licenses. |
-| Lucide | [Lucide license](https://lucide.dev/license), ISC with upstream MIT portions | Functional vector icons. Notice ships under public/licenses. |
+| Apex Concept | Car Concept by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, based on Unity Fan’s model. [Khronos source](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) · [CC BY 4.0 and trademark exclusions](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/CarConcept/LICENSE.md). | Removed the supplied marks, regrouped named panels, brakes, wheels and interior, reused source pivots, changed finishes, added cast drivetrain and suspension detail, and sampled the seat surfaces for stitch geometry. |
+| Studio Small 08 and Kloppenheim 06 Pure Sky | Sergej Majboroda, Greg Zaal and Jarod Guest. [Studio](https://polyhaven.com/a/studio_small_08) · [Sky](https://polyhaven.com/a/kloppenheim_06_puresky) · [CC0](https://polyhaven.com/license). | 1K Radiance HDRIs for scene-specific reflection and ambient fill. |
+| Concrete Floor Worn 001 and Wood Cabinet Worn Long | Dimitrios Savva and Rico Cilliers. [Concrete](https://polyhaven.com/a/concrete_floor_worn_001) · [Wood](https://polyhaven.com/a/wood_cabinet_worn_long) · [CC0](https://polyhaven.com/license). | 1K diffuse, normal and roughness maps with meter-scaled UVs. |
+| Fabric Pattern 07 and Stone Tiles 02 | Rob Tuytel and Charlotte Baglioni. [Fabric](https://polyhaven.com/a/fabric_pattern_07) · [Stone](https://polyhaven.com/a/stone_tiles_02) · [CC0](https://polyhaven.com/license). | Fabric weave normal and stone diffuse/normal maps. Fabric colors are authored in the app. |
+| Mid Century Lounge Chair and Potted Plant 01 | Kuutti Siitonen and Rico Cilliers. [Chair](https://polyhaven.com/a/mid_century_lounge_chair) · [Plant](https://polyhaven.com/a/potted_plant_01) · [CC0](https://polyhaven.com/license). | Blender-packaged GLBs with 1K maps and reduced dense geometry. |
+| Draco | [Google Draco](https://github.com/google/draco/blob/main/LICENSE), Apache 2.0. | Local browser decoder files from Three.js. |
+| Scroll core, type and icons | The supplied scroll core, Archivo and Inter under OFL 1.1, and Lucide under ISC with MIT portions. | License notices and Phase 3 attribution ship under public/licenses. |
 
-The vehicle and house use schematic procedural shapes, finishes and furniture. The assemblies omit fasteners, services and physical tolerances. Camera paths are preauthored and the roof lift is an illustrative cutaway. Dimensions, component placement and descriptions are unsuitable for engineering, permitting or construction.
+The asset search included [Spectral GT RS](https://github.com/JaronKBragg7337/spectral-gt-rs). Car Concept provided an established, browser-oriented asset with labeled door, glass and mechanical hierarchy plus a detailed interior. The new engine and transmission are illustrative. The house remains project-authored, with licensed props and textured procedural details.
+
+## Rebuild
+
+Download the Khronos GLB from its source directory. With Blender 4.5.3 LTS, run:
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python scripts/prepare_vehicle.py -- CarConcept.glb public/assets/phase3/apex.glb --khronos-concept
+```
+
+For a Poly Haven source glTF with its referenced textures, omit the Khronos flag. The chair was prepared with `--decimate .27` and the repeatedly placed plant with `--decimate .047`. The script caps textures at 1024 px, applies modifiers and writes Draco-compressed geometry. The Khronos source measures 11,778,688 bytes and the grouped derivative is 2,766,352 bytes. Source and derivative assets retain separate attribution where appropriate.
+
+The model proportions and pathways support visual storytelling. Component placement and dimensions are unsuitable for engineering or construction. Camera routes use authored clearance and selective vision cutaways.

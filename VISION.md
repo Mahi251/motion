@@ -1,5 +1,5 @@
 # Vision
 
-MOTION lets visitors understand an object by moving through how it is built. Automotive and Architecture share one interaction. Scroll separates and assembles components, turns the view, and moves into the interior. The full sequence can be retraced in either direction.
+MOTION presents designed objects as things visitors can understand by seeing how they fit together. A native scroll gesture unfolds an entire experience, from the exterior silhouette through assembly to human-scale interior details, and reverses it in the other direction.
 
-The first two studies are Apex Concept and Frame House. Each moves from exterior form to construction and human-scale detail, with object notes linked to the geometry. The opening presents the first spatial frame immediately. Typographic cues give each chapter enough context to explore independently.
+Apex Concept and Frame House share an interface but have separate material and lighting identities. Inspection borrows that same model and suspends the visit, revealing an individual room or mechanical assembly before returning to the original frame. Increasingly refined assets should preserve these relationships and distinguish visual investigation from physical simulation.

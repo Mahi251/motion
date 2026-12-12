@@ -30,6 +30,7 @@ export const houseStory: Story = {
     part('dining', 'Dining area', 'A compact four-seat table sits at the rear of the living floor beside the kitchen.', .57, .65, [-2, 1.4, -4.5]),
     part('study', 'Upper study', 'A desk and a low bookcase define the east side of the upper floor beside the stair landing.', .58, .65, [4.5, 3, -.7]),
     part('bedroom', 'Upper bedroom', 'An upholstered bed and storage face the full-height front glazing on the west side of the upper level.', .59, .66, [-4.75, 3.2, -1.1]),
+    part('bathroom', 'Upper bathroom', 'A tiled shower, wall-mounted vanity and compact fixtures share the service wall behind the bedroom.', .59, .66, [-3.7, 2.7, -2.9]),
     part('terrace', 'Terrace & guard', 'The upper slab extends past the enclosure to form a sheltered terrace with a continuous low guard.', .58, .65, [0, 2.7, 3]),
   ],
   camera: [

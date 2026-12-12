@@ -24,10 +24,32 @@ export function sampleCamera(keys:readonly CameraKey[],progress:number){
   const p=clamp(progress);
   if(p<=keys[0].at) return {position:keys[0].position,target:keys[0].target};
   for(let i=1;i<keys.length;i++){
-    const a=keys[i-1],b=keys[i];
-    if(p<=b.at){const t=ease((p-a.at)/(b.at-a.at));return {position:mix(a.position,b.position,t),target:mix(a.target,b.target,t)}}
+    const b=keys[i];
+    if(p<=b.at){
+      return {position:interpolateCamera(keys,i,p,'position'),target:interpolateCamera(keys,i,p,'target')}
+    }
   }
   const k=keys[keys.length-1];return {position:k.position,target:k.target};
+}
+
+function interpolateCamera(keys:readonly CameraKey[],index:number,p:number,field:'position'|'target'):Vec3{
+  const a=keys[index-1], b=keys[index], span=b.at-a.at;
+  const t=(p-a.at)/span, t2=t*t, t3=t2*t;
+  function tangent(i:number,axis:0|1|2){
+    if(i===0||i===keys.length-1)return 0;
+    const before=keys[i-1], at=keys[i], after=keys[i+1];
+    const left=at.at-before.at, right=after.at-at.at;
+    const d0=(at[field][axis]-before[field][axis])/left;
+    const d1=(after[field][axis]-at[field][axis])/right;
+    if(d0*d1<=0)return 0;
+    const w0=2*right+left, w1=right+2*left;
+    return (w0+w1)/(w0/d0+w1/d1);
+  }
+  function axisAt(axis:0|1|2){
+    return (2*t3-3*t2+1)*a[field][axis]+(t3-2*t2+t)*span*tangent(index-1,axis)
+      +(-2*t3+3*t2)*b[field][axis]+(t3-t2)*span*tangent(index,axis);
+  }
+  return [axisAt(0),axisAt(1),axisAt(2)];
 }
 export function chapterAt(scene:Scene,progress:number){
   const p=clamp(progress);return scene.chapters.find(c=>p>=c.start&&p<c.end)??scene.chapters[scene.chapters.length-1];

@@ -1,15 +1,17 @@
 # Architecture
 
-## State and input
+## Timeline and motion
 
-The project copies the supplied renderer-independent core, its reference manifest, README and nine unit tests into src/timeline. The live scene manifests in src/scenes retain the same part, chapter, reveal, and camera contracts. The sole engine extension is an optional assembled preview that interpolates back to the staged pose before the original assembly interval.
+The supplied core under src/timeline owns reversible transforms, stages, chapter selection and frozen inspection state. The Phase 3 camera sampler uses bounded Hermite interpolation with shared waypoint tangents. Both camera vectors interpolate within each axis interval. The authored car and house tracks continue to use the core contracts.
 
-A fixed native scrolling element has 5,200 pixels of travel at any viewport height. Its offset maps to normalized progress. Zustand stores the core state, including a value for each tab. Switching first samples the outgoing offset, then restores the incoming offset on the same element. The chapter rail sets offsets directly, so it uses the same code path as wheel, touch, and keyboard.
+The fixed native scroll source maps its exact physical offset to normalized progress. Travel is 15,600, 26,000 or 39,000 pixels. On tab or sensitivity change the physical offset is reconstructed from the saved normalized value. No wheel interception is needed for story input. A presentation playhead uses an exponential time step and converges exactly to the canonical endpoint. Reduced motion uses direct sampling.
 
-## Rendering and inspection
+## Scene and inspection
 
-A persistent React Three Fiber canvas connects its input events to the scroll element. Only the active model is mounted. The demand-driven render loop samples a complete frame from the core and sets group transforms and camera position directly. The scene and canvas remain fixed while the transparent scroll area moves. The house and car share geometry and material primitives and a locally hosted HDR lighting rig.
+One demand-driven R3F canvas owns both experiences. Only the active model is mounted. Named TrackPart groups receive transforms from the sampled timeline. A local Draco decoder and a processed GLB provide the automotive groups. Residence details use meter-scale UVs, two optimized GLB props and individually authored cutaway tags.
 
-Named part groups receive actual 3D hits. The marker provides a scene-linked shortcut, and the Inspect button and object picker provide keyboard access. An HTML modal dialog makes the background inert. The session stores the exact physical offset, disables native scrolling, and restores the offset if an event is attempted while the dialog is open. The timeline core suppresses scroll updates until dismissal. Selecting another object changes the displayed record in one state update.
+Inspection makes the native scroller inert, holds its exact offset and retains the displayed frame. A preset computes the selected group’s visible bounds after masking walls or unrelated assemblies. The same canvas draws the object and a bounding outline through a transparent interactive region in the native dialog. The camera interpolates to the preset and back. Camera orbit, zoom and visibility override do not modify authored transforms. Temporary cutaways remain in effect during the return flight, then the original visibility and sampled timeline return together.
 
-The 3D camera uses authored waypoints with the supplied eased interpolation. The walkthrough uses the modeled door, sill and stairwell clearances. No runtime collision solver is involved. WebGL2 fallback keeps the chapters and descriptions usable.
+## Rendering and verification
+
+Economy uses direct rendering at DPR 1. Studio renders a vignette and tone conversion at up to DPR 1.3. High enables GTAO, multisampling and up to DPR 1.75. Adaptive mode can choose Economy after a sustained slow sample while moving. GPU effects render only on invalidated frames. Camera clearance is authored and checked at selected entry, turn and stair segments. The scene has no general collision solver.

@@ -1,0 +1,17 @@
+MOTION Phase 3 asset credits
+
+Apex Concept is adapted from Car Concept by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, based on the original concept model by Unity Fan.
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+License: https://creativecommons.org/licenses/by/4.0/
+MOTION modified branding, paint, upholstery, trim, pivots and part grouping and added illustrative mechanical and stitching detail.
+
+Poly Haven assets (CC0, https://polyhaven.com/license)
+Studio Small 08 — Sergej Majboroda
+Kloppenheim 06 Pure Sky — Greg Zaal and Jarod Guest
+Concrete Floor Worn 001 and Wood Cabinet Worn Long — Dimitrios Savva and Rico Cilliers
+Fabric Pattern 07 — Rob Tuytel
+Stone Tiles 02 — Charlotte Baglioni
+Mid Century Lounge Chair — Kuutti Siitonen
+Potted Plant 01 — Rico Cilliers
+
+Draco binaries from the Three.js distribution are licensed under Apache 2.0. The license text ships alongside these credits.

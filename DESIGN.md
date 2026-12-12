@@ -1,7 +1,7 @@
 # Design
 
-The navigation is a shared instrument bar, with two experience tabs and a compact inspection control. The model fills the canvas under a restrained charcoal studio grid. A bright chartreuse accent identifies active chapters, markers, and progress. Archivo sets the study titles and Inter handles controls and supporting copy.
+MOTION keeps the model in one continuous full-screen stage. The header switches studies and exposes compact inspection and viewing settings. A small chapter rail and thin progress rule show where the visitor is. Warm editorial typography recedes to a small lower-left caption inside either model.
 
-Apex uses graphite-toned paint, exposed metal assemblies and small lamp details. Frame House uses warm concrete, timber screening, dark mullions, and furnished rooms. Different vantage points share one clock so scroll reverses the whole composition. The type becomes smaller inside the models to leave more of the viewport to the interior.
+Apex Concept pairs deep teal clearcoat with warm leather, dark carbon trim and a cool studio rig. Frame House uses concrete and stone, dark mullions, timber cabinets, neutral fabrics and warmer daylight, with furnishings visible through the glazing. The building silhouette and car stance remain readable during separation.
 
-The mobile layout stacks navigation on narrow screens and keeps the chapter rail within thumb reach. The stage uses native scroll gestures. Chapter jumps offer direct access to any scene beat. The page has no timed scene animation or smooth-scroll tween.
+The inspection panel sits beside the model on wider screens and below it on phones. Object notes stay tied to the visible geometry. Pointer, touch and keyboard preview controls support visitors who cannot use freeform dragging. Focus and the exact scroll offset return on dismissal.

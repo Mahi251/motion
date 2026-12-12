@@ -2,10 +2,10 @@
 
 | Decision | Reason |
 | --- | --- |
-| archive/automotive-showroom at 4fdaf86 | Keep the prior site, model preparation tools and evidence recoverable as a complete implementation. |
-| Native fixed-length scroll range | Retain wheel, keyboard, trackpad and mobile swipe behavior with the same physical offset after popup dismissal, tab changes and resizing. |
-| Supplied core with optional preview separation | Present an assembled spatial study at entry and then transition continuously into the original component assembly logic. |
-| Demand rendering with active scene mounting | Keep one WebGL canvas and avoid a continuously animated render loop. Inactive scenes can release their model resources. |
-| Original procedural geometry | Make every visible construction part inspectable and avoid purchased assets. Preserve a small, licensed HDRI for material lighting. |
-| Camera waypoints per model | Build the story around reproducible camera paths and author clearances in the door and stair. The roof lift gives access to the upper architectural cutaway. |
-| Native modal dialog | Use browser-provided focus containment and inert background behavior, with the core and the physical scroller enforcing the same frozen offset. |
+| archive/dual-experience at abd466b | Preserve the working Phase 2 architecture, visual baseline, and recordings. |
+| Native 26,000-pixel standard track | Give scrollable assemblies room to move and retain natural wheel, trackpad and touch input. Change sensitivity without resetting the story. |
+| Separate canonical progress and damped view | Keep input exact and reversible while removing abrupt display acceleration. Use monotone camera tangents and a short exponential approach. |
+| Licensed Car Concept plus Blender mechanical additions | Keep its sculpted panels, clearcoat, controls and hinge locations and enrich the independently delivered drivetrain and suspension. |
+| Textured procedural residence with licensed props | Preserve the spatial relationships and increase readable material and furnishing detail without giving up assembly control. |
+| One canvas for inspection and story | Reuse the actual visible mesh, save the exact view, and present one cutaway camera with native focus containment. |
+| Optional GTAO | Support additional interior contact detail with a High setting and reserve the direct renderer for Economy or automatic downgrade. |

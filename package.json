@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "record": "node scripts/record.mjs"
+    "record": "node scripts/record.mjs",
+    "capture": "node scripts/capture-phase3.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
