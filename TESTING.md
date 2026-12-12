@@ -26,3 +26,7 @@ Loading: first automotive frame after 2.1 s on desktop and 1.0 s in the phone ru
 All 64 inspections were captured from outside and inside both studies: 17 house parts at 0 % and 96 %, and 15 car parts at 0 % and 100 %. Each framed the selected geometry and restored the exact camera, visible parts and scroll offset on close. Bedroom, bathroom, study, lounge, kitchen and dining open from the exterior with cutaways.
 
 The cockpit route was probed against every visible triangle with the driver’s door open. It keeps at least 0.47 m to the door and 0.23 m to the cage, with a 0.13 m minimum to the central seat’s headrest. Recordings: artifacts/phase-3/automotive-walkthrough.webm (59.4 s) and architecture-walkthrough.webm (59.1 s), 1280 × 800.
+
+## Deployment build
+
+`VITE_BASE=/motion/` reproduces the GitHub Pages project path. That build, served at http://127.0.0.1:4180/motion/, passed all 7 Playwright tests and `node scripts/verify-site.mjs` on desktop and phone viewports, with no failed requests, HTTP errors or page errors. Run the same script against the live URL after each deployment.

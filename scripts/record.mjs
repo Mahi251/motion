@@ -35,7 +35,7 @@ async function record(id, label, popupAt) {
   page.on('pageerror', error => errors.push(error.message))
   const video = page.video()
   try {
-    await page.goto('/')
+    await page.goto('./')
     await page.evaluate(() => document.fonts.ready)
     if (id === 'house') await page.getByRole('tab', { name: label }).click()
     await page.locator('canvas[data-scene="' + id + '"]').waitFor({ timeout: 30_000 })

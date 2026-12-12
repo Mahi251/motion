@@ -7,7 +7,7 @@ const scroll = (page: Page) => page.locator('.scroll-viewport')
 const offset = (page: Page) => scroll(page).evaluate(node => node.scrollTop)
 
 async function enter(page: Page) {
-  await page.goto('/')
+  await page.goto('./')
   await expect(frame(page)).toHaveAttribute('data-scene', 'car', { timeout: 30_000 })
   await page.getByLabel('Experience settings').click()
   await page.getByRole('combobox', { name: 'Graphics', exact: true }).selectOption('economy')
@@ -130,7 +130,7 @@ test('chapter controls and object notes remain reachable without WebGL2', async 
       },
     })
   })
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('status')).toContainText('WebGL2 is unavailable')
   await page.getByRole('button', { name: 'Chapter 3, Chassis & drive' }).click()
   await expect(page.getByRole('heading', { name: 'Chassis & drive' })).toBeVisible()

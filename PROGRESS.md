@@ -25,3 +25,7 @@
 1. Measure on physical mobile devices and verify Safari and Firefox with their native touch and wheel behavior.
 2. Replace authored soft furnishings with scanned or sculpted CC0 assets where budgets allow, and add LODs for constrained GPUs.
 3. Evaluate KTX2/Basis textures to cut GPU memory and upload time further, and revisit ambient occlusion quality with GPU timer queries.
+
+## Deployment status
+
+The GitHub Pages workflow, base-path handling, base-relative tests and a live-site verifier are in place and pass against a local `/motion/` build. The public repository has not been created yet because this environment had no authorized GitHub session. The README lists the one-time activation steps.
