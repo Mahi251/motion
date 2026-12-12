@@ -17,6 +17,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-With the development server running, use `npm run record` to regenerate the browser recordings. MOTION_URL sets an alternate URL. MOTION_CHROMIUM optionally selects a local Chromium executable.
+Watch the [Automotive walkthrough](artifacts/automotive-walkthrough.webm) and [Architecture walkthrough](artifacts/architecture-walkthrough.webm). With the development server running, use `npm run record` to regenerate both. Pass `-- automotive` or `-- architecture` to record a single study. MOTION_URL sets an alternate URL. MOTION_CHROMIUM optionally selects a local Chromium executable.
 
 See [TESTING.md](TESTING.md) for evidence, [ASSETS.md](ASSETS.md) for asset records and placeholder limits, and [PROGRESS.md](PROGRESS.md) for remaining work. The prior showroom and its artifacts are on archive/automotive-showroom.

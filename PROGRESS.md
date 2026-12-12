@@ -6,6 +6,7 @@
 4. Built Apex Concept and authored component separation, reassembly, exterior orbit, door opening and cockpit entry.
 5. Connected mesh raycasts, projected shortcuts and keyboard object selection to the frozen inspection dialog.
 6. Adjusted part separation, floor and material lighting, camera framing, and stair orientation using actual browser screenshots.
+7. Passed the production build, 13 unit tests and four browser tests. Recorded both complete browser routes, with an inspection pause and full rewind for each.
 
 ## Next priorities
 
