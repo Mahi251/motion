@@ -6,14 +6,31 @@ import bpy
 
 
 def remove_concept_marks():
-    # The source's license texture covers the front and rear plates.
-    license_material = bpy.data.materials.get("License")
-    if license_material and license_material.use_nodes:
-        for node in list(license_material.node_tree.nodes):
-            if node.type == "TEX_IMAGE":
-                license_material.node_tree.nodes.remove(node)
-            elif node.type == "BSDF_PRINCIPLED":
-                node.inputs["Base Color"].default_value = (0.036, 0.039, 0.042, 1)
+    # Image 3 is shared by both plates and several emissive slots.
+    # Images 10 and 11 contain sidewall lettering in color and relief.
+    marked_names = ("Image_3", "Image_10", "Image_11")
+    marked = {bpy.data.images.get(name) for name in marked_names}
+    if None in marked:
+        raise ValueError("Expected the evaluated Car Concept source texture layout")
+    for material in bpy.data.materials:
+        if not material.use_nodes:
+            continue
+        for node in list(material.node_tree.nodes):
+            if node.type == "TEX_IMAGE" and node.image in marked:
+                material.node_tree.nodes.remove(node)
+    for image in marked:
+        bpy.data.images.remove(image, do_unlink=True)
+
+    neutral_surfaces = {
+        "License": (0.036, 0.039, 0.042, 1),
+        "Tireside": (0.014, 0.014, 0.014, 1),
+        "Interior 3 Carmine": (0.055, 0.027, 0.018, 1),
+    }
+    for name, color in neutral_surfaces.items():
+        for node in bpy.data.materials[name].node_tree.nodes:
+            if node.type == "BSDF_PRINCIPLED":
+                node.inputs["Base Color"].default_value = color
+
     emblem = bpy.data.objects.get("InteriorSteeringEmblem")
     if emblem:
         bpy.data.objects.remove(emblem, do_unlink=True)

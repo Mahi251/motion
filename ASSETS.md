@@ -2,12 +2,12 @@
 
 | Asset | Source and terms | Treatment |
 | --- | --- | --- |
-| Car Concept | Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH. [Source and credits](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), [asset-specific terms](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/CarConcept/LICENSE.md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Khronos marks are subject to separate trademark terms. | Temporary stand-in. The original plate image is removed and the plate is neutralized. The steering emblem is removed. App paint and headlight roles are named in Blender. Mesh data and textures are optimized. Attribution appears under the live renderer. |
+| Car Concept | Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH. [Source and credits](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), [asset-specific terms](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/CarConcept/LICENSE.md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Khronos marks are subject to separate trademark terms. | Temporary stand-in. Replaced the plates, tire sidewalls and shared decal references with neutral materials, removed the steering emblem, and toned down the red interior. Named the paint and headlight slots in Blender. Optimized geometry and textures. Attribution appears under the live renderer. |
 | Studio Small 03 | Greg Zaal, [Poly Haven](https://polyhaven.com/a/studio_small_03), [CC0](https://polyhaven.com/license). | 1K Radiance HDRI for Studio and Night. |
-| Industrial Sunset 02 (Pure Sky) | [Poly Haven](https://polyhaven.com/a/industrial_sunset_02_puresky), [CC0](https://polyhaven.com/license). | 1K Radiance HDRI for Dusk. |
+| Industrial Sunset 02 (Pure Sky) | Sergej Majboroda and Jarod Guest, [Poly Haven](https://polyhaven.com/a/industrial_sunset_02_puresky), [CC0](https://polyhaven.com/license). | 1K Radiance HDRI for Dusk. |
 | Concrete Floor Worn 001 | Dimitrios Savva and Rico Cilliers, [Poly Haven](https://polyhaven.com/a/concrete_floor_worn_001), [CC0](https://polyhaven.com/license). | 1K diffuse and roughness maps. |
 | First Light and Wheel Study | Project-directed image generation, December 2026. | Fictional editorial concept. Optimized WebP, 1672 × 941 opening and 1200 px-wide wheel study. |
-| Archivo and Inter | [Archivo](https://github.com/Omnibus-Type/Archivo), [Inter](https://github.com/rsms/inter). SIL Open Font License 1.1. | Self-hosted through Fontsource. Text licenses are bundled in the corresponding packages. |
+| Archivo and Inter | [Archivo](https://github.com/Omnibus-Type/Archivo), [Inter](https://github.com/rsms/inter). SIL Open Font License 1.1. | Self-hosted through Fontsource. Text licenses ship in public/licenses. |
 | Lucide | [Lucide license](https://lucide.dev/license), ISC with upstream MIT portions. | Functional interface icons via the React package. |
 
 ## Model sourcing
