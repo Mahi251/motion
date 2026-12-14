@@ -191,6 +191,7 @@ test('shadow maps redraw only when assemblies move, not during camera travel', a
 })
 
 test('scroll distance adjustment preserves progress, persists and converges in both directions', async ({ page }) => {
+  test.setTimeout(180_000)
   await enter(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await move(page, 9100)
@@ -213,9 +214,12 @@ test('scroll distance adjustment preserves progress, persists and converges in b
   await page.getByRole('combobox', { name: 'Graphics', exact: true }).selectOption('economy')
   await page.getByRole('button', { name: 'Brisk' }).click()
   await page.getByLabel('Experience settings').click()
+  // The damped playhead caps each step at 50 ms, so on a software renderer (CI runs SwiftShader at a
+  // few frames per second) convergence takes many more seconds than on a real GPU. Allow for that.
+  const converge = { timeout: 45_000 }
   await scroll(page).evaluate(node => { node.scrollTop = 15600 })
-  await expect(frame(page)).toHaveAttribute('data-frame', '1.000000')
+  await expect(frame(page)).toHaveAttribute('data-frame', '1.000000', converge)
   await scroll(page).evaluate(node => { node.scrollTop = 3120 })
-  await expect(frame(page)).toHaveAttribute('data-frame', '0.200000')
-  await expect(frame(page)).toHaveAttribute('data-settled', 'true')
+  await expect(frame(page)).toHaveAttribute('data-frame', '0.200000', converge)
+  await expect(frame(page)).toHaveAttribute('data-settled', 'true', converge)
 })
