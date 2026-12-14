@@ -32,3 +32,9 @@
 Live at https://mahi251.github.io/motion/ from the public repository https://github.com/Mahi251/motion (master plus both archive branches). Every push to `master` tests, builds and deploys through GitHub Actions. The `github-pages` environment initially allowed only `main`, so `master` was added as a deployment branch. The live site passes the verifier and the full Playwright suite on desktop and phone.
 
 Known framing limitation: the final "terrace glazing" shot shows the mullions and railing on desktop, but a portrait phone crops them, leaving mostly sky. It is the authored Phase 3 ending and was left unchanged.
+
+## Repository polish (Dec 2026)
+
+- README rewritten for visitors: live link, walkthrough GIFs cut from the recorded walkthroughs, screenshots, performance table and how to run and test.
+- Planning notes moved into `docs/`; AGENTS.md stays at the root.
+- New CI workflow runs the typecheck, Vitest, production build and the Playwright suite on every push and pull request.
